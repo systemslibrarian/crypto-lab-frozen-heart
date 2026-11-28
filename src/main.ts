@@ -878,7 +878,7 @@ function indicatorPair(
   const resultCls = equationHolds ? 'is-holds' : 'is-fails'
 
   const vIcon = verdict.integrity === 'alarm' ? '⚠' : verdict.integrity === 'sound' ? '✓' : '🛡'
-  const vText = verdict.integrity === 'alarm' ? 'ALARM' : verdict.integrity === 'sound' ? 'SOUND' : 'HELD'
+  const vText = verdict.integrity === 'alarm' ? 'ALARM' : verdict.integrity === 'sound' ? 'HONEST PROOF ACCEPTED' : 'HELD'
   const vCls = `is-${verdict.integrity}`
   const box = verdict.integrity === 'alarm' ? 'alarm' : verdict.integrity === 'held' ? 'held' : 'good'
 

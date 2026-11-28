@@ -184,7 +184,7 @@ test('an honest prover holds under every preset — the forgery is what changes,
     await proveHonestly(page)
     const { crypto, security } = indicators(page)
     await expect(crypto.locator('.indicator-value'), label).toHaveText(/Equation HOLDS/)
-    await expect(security.locator('.indicator-value'), label).toHaveText(/SOUND/)
+    await expect(security.locator('.indicator-value'), label).toHaveText(/HONEST PROOF ACCEPTED/)
     await expect(security, label).toHaveClass(/\bgood\b/)
   }
 })
@@ -464,7 +464,7 @@ for (const mode of ['interactive', 'noninteractive'] as const) {
     await expect(row.locator('.indicator').nth(0).locator('.indicator-value')).toHaveText(
       /Equation HOLDS/,
     )
-    await expect(row.locator('.indicator').nth(1).locator('.indicator-value')).toHaveText(/SOUND/)
+    await expect(row.locator('.indicator').nth(1).locator('.indicator-value')).toHaveText(/HONEST PROOF ACCEPTED/)
     await expect(row.locator('.indicator').nth(1)).toHaveClass(/\bgood\b/)
   })
 }

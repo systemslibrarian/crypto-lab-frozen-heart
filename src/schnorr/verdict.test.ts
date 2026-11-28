@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { judge } from './verdict'
 
 describe('verdict separation — colour tracks integrity, not the raw return', () => {
-  it('honest + equation holds -> SOUND', () => {
-    expect(judge('honest', true).integrity).toBe('sound')
+  it('describes acceptance of an honest proof as a completeness example', () => {
+    const verdict = judge('honest', true)
+    expect(verdict.integrity).toBe('sound')
+    expect(verdict.label).toContain('This illustrates completeness.')
   })
   it('forgery + equation FAILS -> HELD (safe: verifier rejected it)', () => {
     expect(judge('forgery', false).integrity).toBe('held')

@@ -7,7 +7,7 @@
  * question: is the *system* behaving as it should? Colour tracks system integrity, never
  * the raw return value.
  *
- *   honest proof,  equation holds   -> SOUND   (integrity intact)         — safe
+ *   honest proof,  equation holds   -> ACCEPTED (honest proof verified)         — safe
  *   forgery,       equation FAILS   -> HELD    (verifier rejected it)     — safe
  *   forgery,       equation HOLDS   -> ALARM   (a forgery was accepted)   — danger
  *
@@ -21,7 +21,7 @@ export type Intent = 'honest' | 'forgery'
 export function judge(intent: Intent, equationHolds: boolean): Verdict {
   if (intent === 'honest') {
     return equationHolds
-      ? { equationHolds, integrity: 'sound', label: 'Sound — a legitimate proof, accepted as it should be.' }
+      ? { equationHolds, integrity: 'sound', label: 'The verifier accepted this honest proof. This illustrates completeness. Soundness asks whether a dishonest prover can convince the verifier of a false statement.' }
       : { equationHolds, integrity: 'alarm', label: 'Broken — a legitimate proof was rejected.' }
   }
   // intent === 'forgery'
