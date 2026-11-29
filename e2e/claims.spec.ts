@@ -388,7 +388,7 @@ test('the drop-pk rung mints an unbound key+proof yet still cannot forge the vic
   await expect(out.locator('.compare-line').nth(0)).toHaveText(/accepted — not bound to any identity/)
   await expect(out.locator('.compare-line').nth(0).locator('span').nth(1)).toHaveClass(/is-alarm/)
   // The precision the README insists on: this is NOT a fixed-target forgery.
-  await expect(out.locator('.compare-line').nth(1)).toHaveText(/still safe — cannot forge a chosen key/)
+  await expect(out.locator('.compare-line').nth(1)).toHaveText(/this fixed-target attempt was rejected/)
   await expect(out.locator('.compare-line').nth(1).locator('span').nth(1)).toHaveClass(/is-held/)
 })
 

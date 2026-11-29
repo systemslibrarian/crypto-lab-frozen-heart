@@ -1,0 +1,29 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('the published explanations distinguish statement evidence from context', async ({ page }) => {
+  await page.route('**/src/main.ts', async route => {
+    const source = await route.fetch()
+    const text = await source.text()
+    const mount = /transcriptAndBreak\(\),/
+    if (!mount.test(text)) throw new Error('Reviewed mount point changed')
+    await route.fulfill({ response: source, body: text.replace(mount, '') })
+  })
+  await page.route('**/src/schnorr/forge.ts', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'export function forgeAgainstTarget() { throw Error("unexpected fixture action"); } export const mintUnboundStatement = forgeAgainstTarget;',
+  }))
+  await page.route('**/src/schnorr/ladder.ts', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'export function buildLadder() { return []; } export function evaluateRung() { throw Error("unexpected fixture action"); }',
+  }))
+  await page.goto('.')
+  await expect(page.locator('#sec-ladder')).toContainText('The helper computes a witness for the newly selected key.')
+  const explanation = page.getByText('Why is Fiat-Shamir “sound” at all? (random-oracle model)', { exact: true })
+  await explanation.press('Enter')
+  await expect(page.locator('#sec-frozen')).toContainText('Applying that model to concrete SHA-512 is a separate assumption.')
+  await expect(page.getByText('This profile — bind statement, commitment and context', { exact: false })).toBeVisible()
+  const scan = await new AxeBuilder({ page }).include('#sec-frozen').include('#sec-ladder')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(scan.violations).toEqual([])
+})

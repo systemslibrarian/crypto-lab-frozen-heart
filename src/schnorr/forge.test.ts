@@ -114,7 +114,7 @@ describe('drop the message: replay, not forgery', () => {
 describe('drop the public key: unbound statement, not a fixed-target forgery', () => {
   const noPk = drop({ pk: false })
 
-  it('a witness-free (key, proof) pair can be minted and the real verifier ACCEPTS it', () => {
+  it('the verifier accepts a newly selected statement with its computed witness', () => {
     const { pk, proof } = mintUnboundStatement(MSG, noPk)
     expect(verify({ pk }, proof, MSG, noPk).equationHolds).toBe(true)
   })

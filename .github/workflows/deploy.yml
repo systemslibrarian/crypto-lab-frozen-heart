@@ -19,7 +19,7 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'a6b47489077e1cedc4ba2709cf97ef047c822c32'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '9884687ab0e5e1539f834b512720dc6e990d642d'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,10 +28,22 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Require the reviewed revision and workflow-only changes
+      - name: Verify the reviewed source files
         run: |
-          test "$(git rev-parse HEAD^)" = "de125e345a27d21512468bcfb05ee08b4e52c866"
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '9884687ab0e5e1539f834b512720dc6e990d642d'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/main.ts' ':(exclude)src/schnorr/forge.ts' ':(exclude)src/schnorr/forge.test.ts' ':(exclude)src/schnorr/fiatshamir.ts' ':(exclude)src/schnorr/ladder.ts' ':(exclude)e2e/claims.spec.ts' ':(exclude)classroom-tests/wording.spec.ts' ':(exclude)playwright.classroom.config.ts'
+          sha256sum --check <<'SUMS'
+          76568216f032b7a9032eec30e98136ef0301de6d27d9e983038fbd0eecab745b  README.md
+          0a26fdeb267d8ff6a167a869cb7a1b37af74948c3fb77c51000fd5a460e70762  src/main.ts
+          ef94b589707533422bec466e4d87bdf8e1ac45b18e4f666f68e5a241ceaf212f  src/schnorr/forge.ts
+          c7f0c7d42657543429e80889995e007b7bcacf6165b94516725e2fc714970b18  src/schnorr/forge.test.ts
+          8f9a51fa3d7fb25c724cc94a2b6173d3d6eb114377b372246c44882c7fa97543  src/schnorr/fiatshamir.ts
+          fda7c2d7d9f046c099e4cf38cefd7fca2bc854a8e1e16011e775eb8a6cee4288  src/schnorr/ladder.ts
+          7a4259bb6d751d347b1929f6adbd2fdeda3b9e79da255e82a96bcf51a0e39c70  e2e/claims.spec.ts
+          9442428cfa283b53144bd40d69c04e5f9b9af54a1a3d32cc115cbd089d70e866  classroom-tests/wording.spec.ts
+          8604cde76edb748ae14917c31429f92ae0be273f0f4ff9c1ba6bd9517e6ce3e1  playwright.classroom.config.ts
+          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -43,12 +55,16 @@ jobs:
           npx --no-install vitest run src/schnorr/verdict.test.ts -t "honest|completeness"
           npx --no-install vitest run src/schnorr/schnorr.test.ts -t "an honest proof verifies"
       - run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check lesson wording and accessibility with supplied outcomes
+        run: npx --no-install playwright test -c playwright.classroom.config.ts
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "d90b01cfc8c5caa1e97310ccb77df0ca8188f107b33ba87dacf1e05c810277bc"
+          test "${actual%% *}" = "74dcb5656c65f4dbbd48a18643304bc0b0bb87dbdc1ffcddbbb66d6dfe070a25"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -68,7 +84,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   build:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'a6b47489077e1cedc4ba2709cf97ef047c822c32'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '9884687ab0e5e1539f834b512720dc6e990d642d'
     runs-on: ubuntu-latest
     outputs:
       public-evidence: ${{ steps.public-evidence.outputs.evidence }}

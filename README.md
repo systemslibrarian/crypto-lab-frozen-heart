@@ -19,10 +19,10 @@ A **Schnorr proof of knowledge** of a discrete logarithm, made non-interactive w
 prover convinces a verifier it knows the secret key `x` behind a public key `pk = [x]G`,
 without revealing `x`.
 
-Fiat-Shamir replaces the verifier's random challenge with a hash of the transcript. It is
-sound **only if that hash covers the whole transcript** — every public input and, crucially,
-the prover's commitment `R`. Leave `R` out and the prover, not the hash, effectively
-chooses the challenge, which enables a genuine algebraic forgery.
+Fiat-Shamir replaces the verifier's random challenge with a hash of the transcript.
+In this Schnorr profile the challenge binds the statement and commitment `R`.
+Binding the message addresses reuse in a different context. The generator is fixed
+by the profile. The security argument models the challenge hash as a random oracle.
 
 - **The primitives are real.** Point arithmetic and canonical encoding come from
   [`@noble/curves`](https://github.com/paulmillr/noble-curves) — audited "at version 2.3.0,
@@ -55,8 +55,8 @@ chooses the challenge, which enables a genuine algebraic forgery.
    returns: only dropping the commitment `R` is fatal; dropping the message enables replay;
    dropping the public key leaves proofs unbound to any identity; dropping the generator is
    harmless in one fixed group. Each rung's severity is *derived* from three measurements
-   taken live against the real verifier — a fixed-target forgery attempt, a witness-free
-   key-and-proof minting attempt, and a replay of one honest proof under a second message —
+   taken live against the real verifier — a fixed-target forgery attempt, an adaptive-statement
+   key-and-proof check, and a replay of one honest proof under a second message —
    and all three readings are shown next to the chip. The severity is never switched on the
    rung's name, so if the algebra underneath changed the chip would change with it. The
    italic line under each rung is commentary, and is labelled as such.
@@ -66,8 +66,8 @@ chooses the challenge, which enables a genuine algebraic forgery.
 
 ## When to Use It
 
-- **Use it** to build intuition for why "hash the transcript" must mean *the entire*
-  transcript, and to see the difference between a fatal omission and a merely sloppy one.
+- **Use it** to compare proof binding to the statement with binding to the message
+  or protocol context.
 - **Use it** to explain the Frozen Heart bug class to engineers reviewing a Fiat-Shamir
   implementation.
 - **Do NOT use it** as a cryptographic library. This is a teaching build: it favours
@@ -92,8 +92,8 @@ The lab *is* the "what can go wrong," reproduced honestly:
 - **Drop the message `m` → replay.** The proof of knowledge is still sound, but nothing binds
   it to a context; an honest proof replays verbatim under a different message.
 - **Drop the public key `pk` → unbound statements.** No fixed-target forgery, but a proof
-  is not tied to any particular key: a witness-free `(key, proof)` pair can be minted, so a
-  verifying proof says nothing about a pre-existing identity.
+  is not tied to a pre-existing key. The helper computes a witness for its newly selected key.
+  A verifying result is about that key and does not establish a pre-existing identity.
 - **Precision matters.** A forgery here is authentication-only. Claiming it recovers the
   secret key or breaks discrete log would be false — and the lab is careful never to.
 
@@ -103,8 +103,8 @@ The **Frozen Heart** vulnerabilities (Trail of Bits, 2022) were exactly this bug
 independently across unrelated codebases: Girault's Schnorr-style proof of knowledge (in
 threshold-signature libraries), Bulletproofs range proofs, and PlonK zk-SNARKs. Each spec
 said "hash the transcript"; each implementer decided for themselves what that included, and
-some left a value out. The fix in every case was to fold every public input and every
-commitment into the Fiat-Shamir challenge. Impact varied by construction, and every issue
+some left a value out. Each fix had to bind the values required by its
+construction. Impact varied by construction, and every issue
 was responsibly disclosed and patched — this lab reproduces the *class* of bug on the
 minimal Schnorr vehicle, not any specific product's exploit.
 

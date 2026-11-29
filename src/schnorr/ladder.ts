@@ -9,7 +9,7 @@
  *   drop message  -> proof of knowledge still sound, but the proof no longer binds to a
  *                    context: an honest proof replays verbatim under another message.
  *   drop pk       -> no fixed-target forgery, but the proof binds to no particular key; a
- *                    witness-free (key, proof) pair can be minted at will.
+ *                    a new statement and proof can verify with a computed witness.
  *   drop R        -> FATAL. Universal forgery against any target key. This is Frozen Heart.
  *   drop G        -> harmless in a single fixed group (G is a public constant); would only
  *                    matter under attacker-chosen group parameters, which is out of scope.
@@ -34,7 +34,7 @@ export interface Rung {
   fixedTargetForged: boolean
   /** MEASURED: did one honest proof verify verbatim under a second, different message? */
   replayVerifies: boolean
-  /** MEASURED: did a witness-free (key, proof) pair minted on the spot verify? */
+  /** MEASURED: did the new key and proof with a computed witness verify? */
   unboundMintVerifies: boolean
   /** DERIVED FROM THE THREE MEASUREMENTS ABOVE — never switched on `key`. */
   severity: Severity
@@ -124,7 +124,7 @@ export function evaluateRung(key: RungKey, target: Statement, message: Uint8Arra
   const replayVerifies =
     honestVerifies && verify(replayKey.statement, honest, messageB, fields).equationHolds
 
-  // MEASUREMENT 3 — unbound minting: conjure a (key, proof) pair with no witness and ask
+  // MEASUREMENT 3 — new statement: choose a key and proof with a computed witness and ask
   // the real verifier whether it accepts the pair.
   const minted = mintUnboundStatement(message, fields)
   const unboundMintVerifies = verify({ pk: minted.pk }, minted.proof, message, fields).equationHolds
@@ -139,7 +139,7 @@ export function evaluateRung(key: RungKey, target: Statement, message: Uint8Arra
   } else if (unboundMintVerifies) {
     severity = 'unbound'
     consequence =
-      'No fixed-target forgery — the victim key held. But a witness-free (key, proof) pair minted on the spot verified, so a passing proof says nothing about a pre-existing identity.'
+      'The fixed-target attempt was rejected. A newly selected key and proof verified with a computed witness. That result says nothing about a pre-existing identity.'
   } else if (replayVerifies) {
     severity = 'context-loss'
     consequence =

@@ -87,9 +87,8 @@ export function replayAcrossMessages(honestProof: Proof): { proof: Proof } {
 /**
  * DROP-STATEMENT demonstration: when pk is omitted (but R is still hashed), the standard
  * fixed-target forgery FAILS — you cannot forge against a *given* victim's key. What breaks
- * instead is *binding*: a proof is not tied to any particular public key. A forger with no
- * witness can mint a fresh (public key, proof) pair for a key it conjures on the spot, so a
- * verifying proof says nothing about a pre-existing identity.
+ * instead is binding to a pre-existing statement. The helper computes the witness for a
+ * newly selected public key. An accepting result is about that key.
  *
  * Pick k and s freely, set R = [k]G, compute c (which does not depend on pk), then output
  * the unique key the proof happens to satisfy: pk' = [(s − k)·c⁻¹]G.

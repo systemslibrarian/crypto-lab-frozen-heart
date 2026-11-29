@@ -3,8 +3,8 @@
  *
  * In the INTERACTIVE protocol the verifier picks the challenge c at random *after* seeing
  * the commitment R. Fiat-Shamir removes the verifier: it sets c = H(transcript). The
- * transform is sound only if that hash covers the whole transcript — crucially the
- * commitment R, so the prover cannot choose R *after* the challenge is fixed.
+ * demonstrated profile binds the statement and commitment. Message and domain
+ * binding address reuse across contexts.
  *
  * This function is the one place where "what counts as the transcript" is decided. The
  * `fields` flags select which values feed the hash. Prover, verifier, and forger all call

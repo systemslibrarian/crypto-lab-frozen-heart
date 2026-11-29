@@ -982,7 +982,7 @@ function ladderPanel(): HTMLElement {
       el('div', { class: 'rung-measures' }, [
         el('span', { class: 'rung-measure-label' }, ['Measured just now: ']),
         measured('fixed-target forgery verified', rung.fixedTargetForged),
-        measured('witness-free key+proof verified', rung.unboundMintVerifies),
+        measured('adaptive-statement key+proof verified', rung.unboundMintVerifies),
         measured('honest proof replayed under another message', rung.replayVerifies),
       ]),
       el('div', { class: 'rung-commentary' }, [rung.commentary]),
@@ -1001,7 +1001,7 @@ function ladderPanel(): HTMLElement {
     el('p', { class: 'lead' }, [
       'Drop one value from the strong transcript ',
       el('code', {}, ['H(G, pk, R, m)']),
-      ' at a time. Not every omission is fatal — and knowing which is which is the difference between a scare story and understanding the bug. Every severity chip below is derived from three measurements taken against the real verifier when this page loaded — a fixed-target forgery attempt, a witness-free key-and-proof minting attempt, and a replay of one honest proof under a second message. The chip follows the readings; if the algebra underneath changed, the chip would change with it. The italic line under each rung is commentary, not a verdict.',
+      ' at a time. Each severity chip comes from three checks: the fixed-target attempt, acceptance of a newly selected key and proof, and replay under a second message. The helper computes a witness for the newly selected key. The italic text explains each case.',
     ]),
     el('div', { class: 'card' }, [
       list,
@@ -1076,12 +1076,12 @@ function unboundDemo(_key: RungKey): HTMLElement {
     const okTarget = verify(target, attempt.proof!, m, f).equationHolds
     out.replaceChildren(
       el('div', { class: 'compare-line' }, [
-        el('span', { class: 'compare-key' }, ['freshly minted key + proof ']),
+        el('span', { class: 'compare-key' }, ['new key with a computed witness + proof ']),
         el('span', { class: okMinted ? 'is-alarm' : 'is-held' }, [okMinted ? '⚠ accepted — not bound to any identity' : '✓ rejected']),
       ]),
       el('div', { class: 'compare-line' }, [
         el('span', { class: 'compare-key' }, ["victim's fixed key "]),
-        el('span', { class: okTarget ? 'is-alarm' : 'is-held' }, [okTarget ? '⚠ forged' : '✓ still safe — cannot forge a chosen key']),
+        el('span', { class: okTarget ? 'is-alarm' : 'is-held' }, [okTarget ? '⚠ forged' : '✓ this fixed-target attempt was rejected']),
       ]),
     )
   })
@@ -1112,7 +1112,7 @@ function frozenHeartPanel(): HTMLElement {
         el('li', {}, [el('strong', {}, ['PlonK']), ' zk-SNARK implementations.']),
       ]),
       el('p', { class: 'lead' }, [
-        'These are unrelated codebases by different teams. What united them was that each spec said “hash the transcript,” and each implementer decided for themselves which values that meant — and some left one out. The fix in every case was the same: fold every public input and every commitment into the challenge.',
+        'The disclosures involved missing challenge inputs in different constructions. Each fix needed the challenge to bind the values required by that construction.',
       ]),
       el('p', { class: 'note' }, [
         'Scope honesty: impact varied by construction and each issue was responsibly disclosed and patched. This lab reproduces the ',
@@ -1122,11 +1122,7 @@ function frozenHeartPanel(): HTMLElement {
       el('details', {}, [
         el('summary', {}, ['Why is Fiat-Shamir “sound” at all? (random-oracle model)']),
         el('p', {}, [
-          'The Fiat-Shamir transform has a soundness proof, but only in the ',
-          el('strong', {}, ['random-oracle model']),
-          ' — an idealisation where the hash H is treated as a truly random function that both prover and verifier can only query. That proof assumes the challenge is a random function of the ',
-          el('em', {}, ['entire']),
-          ' transcript. Omit part of the transcript and you are outside the model the proof covers, which is exactly why these bugs are not caught by “but Fiat-Shamir is proven secure.” Whether SHA-512 is close enough to a random oracle is a separate assumption, not a theorem.',
+          'The Schnorr argument discussed here models the challenge hash as a random oracle. Applying that model to concrete SHA-512 is a separate assumption. The proof claim binds the statement and commitment; the message and domain bind the context. The generator is fixed by this profile.',
         ]),
       ]),
       el('details', {}, [
@@ -1218,8 +1214,8 @@ function auditPanel(): HTMLElement {
           '// prover can now pick s first and',
           '// solve R = [s]G - [c]pk  → forgery',
         ]),
-        codeBlock('Fixed — bind the whole transcript', 'good', [
-          '// every public value AND the commitment',
+        codeBlock('This profile — bind statement, commitment and context', 'good', [
+          '// include the statement, commitment and message',
           'c = H(G, pk, R, msg)',
           's = k + c*x',
           '// R is pinned before c exists;',
@@ -1244,7 +1240,7 @@ function auditPanel(): HTMLElement {
         ]),
         el('li', {}, [
           el('strong', {}, ['A domain-separation tag']),
-          ' so a challenge from one protocol can never be reused in another.',
+          ' to distinguish challenge inputs across protocols.',
         ]),
         el('li', {}, [
           el('strong', {}, ['Not every omission is equal.']),
