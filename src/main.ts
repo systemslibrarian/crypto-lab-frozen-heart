@@ -1,6 +1,7 @@
 import './style.css'
 import {
   G,
+  mul,
   mulG,
   randomScalar,
   encodePoint,
@@ -212,7 +213,7 @@ function intro(): HTMLElement {
       el('p', { class: 'lead' }, [
         'The ',
         el('strong', {}, ['Fiat-Shamir transform']),
-        ' removes the live verifier by replacing that random challenge with a hash. That is what makes proofs postable, on-chain, offline. It is safe only if the hash covers the whole conversation so far. Leave one value out, and the person proving gets to pick the challenge instead of the hash — and can forge a proof for a secret they do not have. This lab lets you cause exactly that failure, against a real verifier.',
+        ' removes the live verifier by deriving the challenge from a hash. In this Schnorr profile the hash binds the public key and commitment to the challenge. The message binds the proof to its context. The fixed generator is part of the profile. The effect of an omission depends on which field is missing.',
       ]),
     ]),
   ])
@@ -234,6 +235,29 @@ const TMSG = enc.encode('I know the secret key behind pk')
 
 function transformPanel(): HTMLElement {
   const body = el('div', {})
+  const modes = [
+    ['interactive', 'Interactive (live verifier)'],
+    ['noninteractive', 'Non-interactive (Fiat-Shamir)'],
+  ] as const
+  const modeButtons = modes.map(([mode, label]) => {
+    const button = el('button', { type: 'button' }, [label])
+    button.addEventListener('click', () => {
+      if (tState.mode === mode) return
+      tState.mode = mode
+      tState.step = Math.min(tState.step, 1)
+      updateModes()
+      renderTransform(body)
+    })
+    return button
+  })
+  function updateModes(): void {
+    modeButtons.forEach((button, i) => {
+      const selected = modes[i][0] === tState.mode
+      button.setAttribute('aria-pressed', String(selected))
+      button.classList.toggle('primary', selected)
+    })
+  }
+  updateModes()
   const section = el('section', { id: 'sec-transform' }, [
     el('span', { class: 'section-kicker' }, ['The one idea']),
     el('h2', {}, ['Interactive → non-interactive: who chooses the challenge?']),
@@ -284,10 +308,7 @@ function transformPanel(): HTMLElement {
       ]),
     ]),
     el('div', { class: 'card' }, [
-      el('div', { class: 'btn-row', role: 'group', 'aria-label': 'Protocol mode' }, [
-        modeButton('interactive', 'Interactive (live verifier)'),
-        modeButton('noninteractive', 'Non-interactive (Fiat-Shamir)'),
-      ]),
+      el('div', { class: 'btn-row', role: 'group', 'aria-label': 'Protocol mode' }, modeButtons),
       body,
       el('details', {}, [
         el('summary', {}, ['Wait — isn’t this just a Schnorr signature?']),
@@ -305,18 +326,6 @@ function transformPanel(): HTMLElement {
   ])
   renderTransform(body)
   return section
-}
-
-function modeButton(mode: TMode, label: string): HTMLButtonElement {
-  const b = el('button', { type: 'button', 'aria-pressed': String(tState.mode === mode) }, [label])
-  if (tState.mode === mode) b.classList.add('primary')
-  b.addEventListener('click', () => {
-    if (tState.mode === mode) return
-    tState.mode = mode
-    tState.step = Math.min(tState.step, 1) // keep commit, redo challenge under new rule
-    renderApp()
-  })
-  return b
 }
 
 /**
@@ -473,14 +482,14 @@ function equalityCompare(aHex: string, bHex: string): HTMLElement {
   ])
 }
 
-function renderTransform(body: HTMLElement): void {
+function renderTransform(body: HTMLElement, focusControl = false): void {
   body.replaceChildren()
   body.append(flowDiagram(tState.mode, tState.step))
   body.append(stepExplainer())
 
   if (tState.step >= 4) {
     const lhs = mulG(tState.s)
-    const rhsReal = tState.R.add(own.statement.pk.multiply(tState.c === 0n ? 1n : tState.c))
+    const rhsReal = tState.R.add(mul(tState.c, own.statement.pk))
     const holds = hexPoint(lhs) === hexPoint(rhsReal)
     body.append(
       el('div', { style: 'margin-top:0.9rem' }, [
@@ -494,14 +503,15 @@ function renderTransform(body: HTMLElement): void {
   next.disabled = tState.step >= 4
   next.addEventListener('click', () => {
     advanceTransform()
-    renderApp()
+    renderTransform(body, true)
   })
   const reset = el('button', { type: 'button' }, ['Reset'])
   reset.addEventListener('click', () => {
     tState.step = 0
-    renderApp()
+    renderTransform(body, true)
   })
   body.append(el('div', { class: 'btn-row', style: 'margin-top:0.9rem' }, [next, reset]))
+  if (focusControl) (next.disabled ? reset : next).focus()
 }
 
 function nextLabel(): string {
@@ -1222,11 +1232,11 @@ function auditPanel(): HTMLElement {
           '// no back-solving is possible',
         ]),
       ]),
-      el('h3', {}, ['Checklist: what the Fiat-Shamir challenge must bind']),
+      el('h3', {}, ['Checklist for this Schnorr profile']),
       el('ul', { class: 'checklist' }, [
         el('li', {}, [
-          el('strong', {}, ['Every prover commitment.']),
-          ' Missing one is catastrophic — universal forgery. This is the Frozen Heart bug.',
+          el('strong', {}, ['The prover’s commitment R.']),
+          ' The weak profile in this lab omits R and loses proof soundness against the fixed statement.',
         ]),
         el('li', {}, [
           el('strong', {}, ['The full statement / all public inputs']),

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('the published explanations distinguish statement evidence from context', async ({ page }) => {
+async function mountClassroom(page: import('@playwright/test').Page) {
   await page.route('**/src/main.ts', async route => {
     const source = await route.fetch()
     const text = await source.text()
@@ -18,12 +18,51 @@ test('the published explanations distinguish statement evidence from context', a
     body: 'export function buildLadder() { return []; } export function evaluateRung() { throw Error("unexpected fixture action"); }',
   }))
   await page.goto('.')
+}
+
+test('the published explanations distinguish statement evidence from context', async ({ page }) => {
+  await mountClassroom(page)
+  await expect(page.getByText('The effect of an omission depends on which field is missing.', { exact: false })).toBeVisible()
   await expect(page.locator('#sec-ladder')).toContainText('The helper computes a witness for the newly selected key.')
   const explanation = page.getByText('Why is Fiat-Shamir “sound” at all? (random-oracle model)', { exact: true })
   await explanation.press('Enter')
   await expect(page.locator('#sec-frozen')).toContainText('Applying that model to concrete SHA-512 is a separate assumption.')
   await expect(page.getByText('This profile — bind statement, commitment and context', { exact: false })).toBeVisible()
   const scan = await new AxeBuilder({ page }).include('#sec-frozen').include('#sec-ladder')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(scan.violations).toEqual([])
+})
+
+test('the keyboard stepper verifies the zero challenge and retires old results', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await page.route('**/src/schnorr/fiatshamir.ts', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: 'export const challenge = () => 0n; export const challengeWithoutR = challenge;',
+  }))
+  await mountClassroom(page)
+  const panel = page.locator('#sec-transform')
+  const mode = panel.getByRole('button', { name: /Non-interactive/ })
+  await mode.press('Enter')
+  await expect(mode).toBeFocused()
+  await expect(mode).toHaveAttribute('aria-pressed', 'true')
+  await panel.getByRole('button', { name: 'Start: Commit' }).press('Enter')
+  const next = panel.getByRole('button', { name: 'Next: Challenge' })
+  await expect(next).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(panel.getByRole('button', { name: 'Next: Respond' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(panel.getByRole('button', { name: 'Next: Verify' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(panel).toContainText('Both sides are byte-for-byte identical')
+  const points = await panel.locator('.eq-hex').allTextContents()
+  expect(points).toHaveLength(2)
+  expect(points[0]).toBe(points[1])
+  const reset = panel.getByRole('button', { name: 'Reset', exact: true })
+  await expect(reset).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(panel.locator('.eqcompare')).toHaveCount(0)
+  await expect(panel.getByRole('button', { name: 'Start: Commit' })).toBeFocused()
+  const scan = await new AxeBuilder({ page }).include('#sec-transform')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(scan.violations).toEqual([])
 })
