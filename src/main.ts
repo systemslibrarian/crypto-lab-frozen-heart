@@ -961,7 +961,7 @@ function ladderPanel(): HTMLElement {
           ? 'Unbound'
           : rung.severity === 'context-loss'
             ? 'Context loss'
-            : 'Sound'
+            : 'No issue detected'
     const sevIcon = rung.severity === 'fatal' ? '⚠' : rung.severity === 'sound' ? '✓' : '◐'
     const outcome = rung.fixedTargetForged
       ? 'Real verifier ACCEPTS a witness-free forgery'

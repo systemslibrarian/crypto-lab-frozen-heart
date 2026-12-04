@@ -91,7 +91,7 @@ test('drop R: the real verifier ACCEPTS the forgery and the security verdict ala
   await expect(security).not.toHaveClass(/\bgood\b/)
   // …and it says WHY.
   await expect(security.locator('.indicator-note')).toHaveText(
-    /accepted a proof for a key nobody holds/,
+    /accepted a proof even though this prover did not receive the target key’s secret/,
   )
   await expect(techniqueNote(page)).toHaveText(
     /Commitment R is not in the hash, so the challenge is fixed before R is chosen/,
@@ -163,7 +163,7 @@ for (const { label, formula } of HOLDING_PRESETS) {
     await expect(security.locator('.indicator-value')).toHaveText(/HELD/)
     await expect(security).toHaveClass(/\bheld\b/)
     await expect(security.locator('.indicator-note')).toHaveText(
-      /verifier rejected the forgery. The transcript binding did its job/,
+      /verifier rejected the forgery. This trial checked one attempt/,
     )
     // The reason: R is still hashed, so the challenge stays circular.
     await expect(techniqueNote(page)).toHaveText(
@@ -289,7 +289,7 @@ test('every severity chip is exactly the function of the three readings printed 
     fatal: 'Fatal',
     unbound: 'Unbound',
     'context-loss': 'Context loss',
-    sound: 'Sound',
+    sound: 'No issue detected',
   }
   const seen: string[] = []
   let forgedCount = 0

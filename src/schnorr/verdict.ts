@@ -21,11 +21,11 @@ export type Intent = 'honest' | 'forgery'
 export function judge(intent: Intent, equationHolds: boolean): Verdict {
   if (intent === 'honest') {
     return equationHolds
-      ? { equationHolds, integrity: 'sound', label: 'The verifier accepted this honest proof. This illustrates completeness. Soundness asks whether a dishonest prover can convince the verifier of a false statement.' }
+      ? { equationHolds, integrity: 'sound', label: 'The verifier accepted this honest proof. This illustrates completeness. Proof of knowledge asks whether accepting a prover gives evidence that the prover knows a witness.' }
       : { equationHolds, integrity: 'alarm', label: 'Broken — a legitimate proof was rejected.' }
   }
   // intent === 'forgery'
   return equationHolds
-    ? { equationHolds, integrity: 'alarm', label: 'Forged — the verifier accepted a proof for a key nobody holds.' }
-    : { equationHolds, integrity: 'held', label: 'Held — the verifier rejected the forgery. The transcript binding did its job.' }
+    ? { equationHolds, integrity: 'alarm', label: 'Forged — the verifier accepted a proof even though this prover did not receive the target key’s secret.' }
+    : { equationHolds, integrity: 'held', label: 'Held — the verifier rejected the forgery. This trial checked one attempt.' }
 }

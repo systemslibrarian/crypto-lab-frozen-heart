@@ -49,7 +49,7 @@ by the profile. The security argument models the challenge hash as a random orac
 3. **Break it yourself** — forge a proof for a target public key **whose secret you do not
    have** (the forge code is only ever handed the public key). Two **independent**
    indicators are rendered side by side: the raw *cryptographic result* (did the equation
-   balance?) and the *security verdict* (SOUND / HELD / ALARM). Under weak Fiat-Shamir you
+   balance?) and the *security verdict* (ACCEPTED / HELD / ALARM). Under weak Fiat-Shamir you
    see "Equation HOLDS ✓" next to "ALARM ⚠" — a forged proof that verifies is never green.
 4. **The omission ladder** — drop each field in turn and see the verdict the *real verifier*
    returns: only dropping the commitment `R` is fatal; dropping the message enables replay;
@@ -89,8 +89,8 @@ The lab *is* the "what can go wrong," reproduced honestly:
 - **Drop the commitment `R` from the hash → universal forgery.** The challenge is fixed
   before `R` exists, so a forger picks `s` and solves `R = [s]G − [c]pk`, producing a proof
   that verifies for any target key. This is the Frozen Heart pattern.
-- **Drop the message `m` → replay.** The proof of knowledge is still sound, but nothing binds
-  it to a context; an honest proof replays verbatim under a different message.
+- **Drop the message `m` → replay.** The tested fixed-target attempt is rejected, but an
+  honest proof replays unchanged under a different message.
 - **Drop the public key `pk` → unbound statements.** No fixed-target forgery, but a proof
   is not tied to a pre-existing key. The helper computes a witness for its newly selected key.
   A verifying result is about that key and does not establish a pre-existing identity.

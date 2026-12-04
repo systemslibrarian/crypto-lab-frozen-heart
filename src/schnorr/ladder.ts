@@ -135,7 +135,7 @@ export function evaluateRung(key: RungKey, target: Statement, message: Uint8Arra
   if (fixedTargetForged) {
     severity = 'fatal'
     consequence =
-      'Universal forgery: a proof just verified for a key whose secret nobody holds. Measured against the real verifier.'
+      'The verifier accepted this attempt even though the prover did not receive the target key’s secret.'
   } else if (unboundMintVerifies) {
     severity = 'unbound'
     consequence =
@@ -143,7 +143,7 @@ export function evaluateRung(key: RungKey, target: Statement, message: Uint8Arra
   } else if (replayVerifies) {
     severity = 'context-loss'
     consequence =
-      'No forgery of any kind: the proof of knowledge is still sound. But one honest proof just verified verbatim under a second, different message — it binds to no context.'
+      'The tested fixed-target attempt was rejected. One honest proof verified unchanged under a second message, so this check did not bind it to the message.'
   } else {
     severity = 'sound'
     consequence =
