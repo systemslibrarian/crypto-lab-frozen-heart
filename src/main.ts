@@ -313,13 +313,7 @@ function transformPanel(): HTMLElement {
       el('details', {}, [
         el('summary', {}, ['Wait — isn’t this just a Schnorr signature?']),
         el('p', {}, [
-          'Almost exactly. A Schnorr signature ',
-          el('em', {}, ['is']),
-          ' this proof with the message folded into the challenge: ',
-          el('code', {}, ['c = H(…, R, m)']),
-          ', and the signature is the pair ',
-          el('code', {}, ['(R, s)']),
-          '. So “which values go in the hash” is not an abstract question — it is the difference between a signature scheme that binds the signer and public key and one an attacker can forge. Real schemes such as EdDSA and BIP-340 also bind the public key into the hash for exactly the reasons this lab demonstrates.',
+          'A Schnorr signature uses a related verification equation and includes the signed message in the challenge. The exact transcript encoding and signature format depend on the scheme. EdDSA and BIP-340 include the public key in the challenge. Verification ties a signature to a public key; identifying the person who controls that key takes separate evidence.',
         ]),
       ]),
     ]),
@@ -423,7 +417,7 @@ function stepExplainer(): HTMLElement {
             el('code', {}, ['R']),
             ' is inside the hash, ',
             el('code', {}, ['c']),
-            ' is still pinned to the commitment — the hash faithfully imitates a verifier who moved second.',
+            ' depends on the commitment and the other encoded inputs. In the random-oracle model, the first query on those inputs returns a fresh random value. This lab uses concrete SHA-512 and shows the calculation for this transcript.',
           ]
         : [
             'The verifier picks a fresh random ',

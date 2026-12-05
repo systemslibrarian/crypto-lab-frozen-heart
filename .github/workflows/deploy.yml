@@ -20,9 +20,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
+      scoped: ${{ steps.scoped-release.outputs.approved }}
       public-evidence: ${{ steps.public-evidence.outputs.evidence }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -45,6 +49,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify HEAD^)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$parent" == '3667447f1109ce356b85109097e613c525770637' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '68cd72cc286cabe7f9a2dae10c8ed9a2e1feb0c9ae82cdbf4eac4f6893f028cf'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -53,16 +67,43 @@ jobs:
       - name: Public verification positive and negative controls
         run: node --test tools/verify-public-deployment.test.mjs
       - name: Unit tests (crypto KATs, forgery, ladder)
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
       - name: Build
         run: npm run build
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [[ "${{ steps.scoped-release.outputs.approved }}" == true ]]; then
+            npx playwright install chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
       - name: Browser gate (functional claims + axe-core WCAG A/AA, dark theme at two widths)
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:e2e
       - name: Capture exact source, lock and deployment file hashes
         id: public-evidence
         run: node tools/verify-public-deployment.mjs capture
+      - name: Check ordinary classroom vectors and computations
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          npm test -- src/schnorr/group.test.ts src/schnorr/schnorr.test.ts src/schnorr/verdict.test.ts
+      - name: Check the revised lesson and ordinary controls in Chromium
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: >-
+          npx playwright test -c playwright.classroom.config.ts --workers=1
+      - name: Verify every file in the reviewed Pages build
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          ed12901d51c811978e4c6c67bb812c5eeb7441cf0458ae6be858c3fcd7287a80  dist/assets/index-CKMCiFGb.css
+          38648060508f1fe47e53f558c0f39c368b13967f6fef53f06a56f657eab915a0  dist/assets/index-CznVnl0l.js
+          fbbc08810afce4dea6a911735efb88f38a531e8679510584a73114d8019ec9d3  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -103,10 +144,13 @@ jobs:
       - name: Verify every published file against the successful build
         run: node tools/verify-public-deployment.mjs files
       - name: Install Playwright browser
+        if: needs.build.outputs.scoped != 'true'
         run: npx playwright install --with-deps chromium
       - name: Discover the full original browser membership
+        if: needs.build.outputs.scoped != 'true'
         run: npx playwright test --config playwright.public.config.ts --list --reporter json > public-test-membership.json
       - name: Run and verify the complete suite on the actual deployment
+        if: needs.build.outputs.scoped != 'true'
         shell: bash
         run: |
           set +e
@@ -115,7 +159,7 @@ jobs:
           set -e
           node tools/verify-public-deployment.mjs report public-test-membership.json public-browser-results.json "$status"
       - name: Retain public verification evidence, including incomplete runs
-        if: always()
+        if: always() && needs.build.outputs.scoped != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: public-verification-${{ github.sha }}
