@@ -213,7 +213,7 @@ function intro(): HTMLElement {
       el('p', { class: 'lead' }, [
         'The ',
         el('strong', {}, ['Fiat-Shamir transform']),
-        ' removes the live verifier by deriving the challenge from a hash. In this Schnorr profile the hash binds the public key and commitment to the challenge. The message binds the proof to its context. The fixed generator is part of the profile. The effect of an omission depends on which field is missing.',
+        ' removes the verifier’s live challenge round by deriving the challenge from a hash. In this Schnorr profile the hash binds the public key and commitment to the challenge. The message binds the proof to its context. The fixed generator is part of the profile. The effect of an omission depends on which field is missing.',
       ]),
     ]),
   ])
@@ -333,7 +333,7 @@ function transformPanel(): HTMLElement {
 function flowDiagram(mode: TMode, step: number): HTMLElement {
   const ni = mode === 'noninteractive'
   const desc = ni
-    ? 'Sequence diagram. The prover sends commitment R to the hash side. The challenge c is computed as H of G, pk, R and the message — by the hash, not sent as a message. The prover sends response s. Because R is inside the hash, the challenge still depends on the committed R.'
+    ? 'Sequence diagram. The prover computes R and hashes the transcript locally. The prover sends the proof (R, s) to the verifier. The verifier recomputes the challenge from the same transcript and checks the proof.'
     : 'Sequence diagram. The prover sends commitment R to the verifier. The verifier sends back a random challenge c, chosen after seeing R. The prover sends response s.'
 
   const stateCls = (n: number): string => (step === n ? ' active' : step > n ? ' done' : ' pending')
@@ -370,20 +370,28 @@ function flowDiagram(mode: TMode, step: number): HTMLElement {
         el('span', { class: 'flow-actor-sub' }, ['knows secret x']),
       ]),
       el('div', { class: 'flow-lane right' }, [
-        el('span', { class: 'flow-actor' }, [ni ? 'Hash  H' : 'Verifier']),
-        el('span', { class: 'flow-actor-sub' }, [ni ? 'stands in for the verifier' : 'picks a random challenge']),
+        el('span', { class: 'flow-actor' }, ['Verifier']),
+        el('span', { class: 'flow-actor-sub' }, [ni ? 'recomputes the challenge' : 'picks a random challenge']),
       ]),
     ]),
     el('div', { class: 'flow-msgs', 'aria-hidden': 'true' }, [
-      msgRow(1, 'to-right', 'R = [k]G', 'commit', rVal),
+      ni
+        ? el('div', { class: `flow-self${stateCls(1)}` }, [
+            el('span', { class: 'flow-chip' }, ['R = [k]G']),
+            el('span', { class: 'flow-self-note' }, ['prover computes locally']),
+            valChip(rVal),
+          ])
+        : msgRow(1, 'to-right', 'R = [k]G', 'commit', rVal),
       ni
         ? el('div', { class: `flow-self${stateCls(2)}` }, [
             el('span', { class: 'flow-chip accent' }, ['c = H(G, pk, R, m)']),
-            el('span', { class: 'flow-self-note' }, ['computed by the hash — nothing is sent']),
+            el('span', { class: 'flow-self-note' }, ['prover hashes locally']),
             valChip(cVal),
           ])
         : msgRow(2, 'to-left', 'c', 'random challenge', cVal, true),
-      msgRow(3, 'to-right', 's = k + c·x', 'respond', sVal),
+      ni
+        ? msgRow(3, 'to-right', 'Proof (R, s)', 'send the commitment and response together', sVal)
+        : msgRow(3, 'to-right', 's = k + c·x', 'respond', sVal),
     ]),
   ])
 }
@@ -398,7 +406,7 @@ function stepExplainer(): HTMLElement {
       body: [
         'The prover picks a secret nonce ',
         el('code', {}, ['k']),
-        ' and publishes ',
+        ni ? ' and computes locally ' : ' and sends ',
         el('code', {}, ['R = [k]G']),
         '. ',
         el('code', {}, ['k']),
@@ -411,7 +419,7 @@ function stepExplainer(): HTMLElement {
       title: ni ? 'Step 2 · The hash is the challenge' : 'Step 2 · Verifier challenges',
       body: ni
         ? [
-            'No verifier to ask: ',
+            'The prover computes the challenge locally as ',
             el('code', {}, ['c = H(G, pk, R, m)']),
             '. Because ',
             el('code', {}, ['R']),
@@ -438,13 +446,13 @@ function stepExplainer(): HTMLElement {
         el('code', {}, ['s = k + c·x  (mod L)']),
         ', folding the private key ',
         el('code', {}, ['x']),
-        ' into the nonce. This is the only step that uses the secret.',
+        ni ? ' into the response. The prover sends the pair (R, s) to the verifier.' : ' into the response and sends s to the verifier.',
       ],
     },
     {
       title: 'Step 4 · Verifier checks',
       body: [
-        'The verifier recomputes both sides of ',
+        ni ? 'The verifier recomputes c from the transcript and compares both sides of ' : 'The verifier compares both sides of ',
         el('code', {}, ['[s]G = R + [c]pk']),
         ' and compares them byte-for-byte — no secret needed to check.',
       ],
@@ -483,7 +491,10 @@ function renderTransform(body: HTMLElement, focusControl = false): void {
 
   if (tState.step >= 4) {
     const lhs = mulG(tState.s)
-    const rhsReal = tState.R.add(mul(tState.c, own.statement.pk))
+    const verifierChallenge = tState.mode === 'noninteractive'
+      ? challenge(own.statement.pk, tState.R, TMSG, STRONG_FIELDS)
+      : tState.c
+    const rhsReal = tState.R.add(mul(verifierChallenge, own.statement.pk))
     const holds = hexPoint(lhs) === hexPoint(rhsReal)
     body.append(
       el('div', { style: 'margin-top:0.9rem' }, [

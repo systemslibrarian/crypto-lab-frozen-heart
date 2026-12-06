@@ -40,7 +40,7 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await page.setViewportSize({ width: 380, height: 844 })
   await page.route('**/src/schnorr/fiatshamir.ts', route => route.fulfill({
     contentType: 'text/javascript',
-    body: 'export const challenge = () => 0n; export const challengeWithoutR = challenge;',
+    body: 'export const challenge = () => { window.__challengeCalls = (window.__challengeCalls ?? 0) + 1; return 0n; }; export const challengeWithoutR = challenge;',
   }))
   await mountClassroom(page)
   const panel = page.locator('#sec-transform')
@@ -48,6 +48,11 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await mode.press('Enter')
   await expect(mode).toBeFocused()
   await expect(mode).toHaveAttribute('aria-pressed', 'true')
+  const diagram = panel.getByRole('img', { name: /Sequence diagram/ })
+  await expect(diagram).toHaveAccessibleName(/sends the proof \(R, s\) to the verifier/)
+  await expect(diagram.locator('.flow-msg')).toHaveCount(1)
+  await expect(diagram.locator('.flow-self')).toHaveCount(2)
+  await expect(diagram.locator('.flow-msg')).toContainText('Proof (R, s)')
   await panel.getByRole('button', { name: 'Start: Commit' }).press('Enter')
   const next = panel.getByRole('button', { name: 'Next: Challenge' })
   await expect(next).toBeFocused()
@@ -61,7 +66,11 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await panel.getByRole('button', { name: 'Next: Respond' }).focus()
   await page.keyboard.press('Enter')
   await expect(panel.getByRole('button', { name: 'Next: Verify' })).toBeFocused()
+  const challengeCalls = () => page.evaluate(() => Reflect.get(window, '__challengeCalls') as number)
+  const beforeVerify = await challengeCalls()
   await page.keyboard.press('Enter')
+  expect(await challengeCalls()).toBe(beforeVerify + 1)
+  await expect(panel.locator('.step-explainer')).toContainText('verifier recomputes c from the transcript')
   await expect(panel).toContainText('Both sides are byte-for-byte identical')
   const points = await panel.locator('.eq-hex').allTextContents()
   expect(points).toHaveLength(2)

@@ -439,7 +439,7 @@ for (const mode of ['interactive', 'noninteractive'] as const) {
     const sec = page.locator('#sec-transform')
     if (mode === 'noninteractive') {
       await sec.getByRole('button', { name: /^Non-interactive/ }).click()
-      await expect(sec.locator('.flow-self')).toHaveText(/c = H\(G, pk, R, m\)/)
+      await expect(sec.locator('.flow-self').filter({ hasText: 'c = H(' })).toHaveText(/c = H\(G, pk, R, m\)/)
     } else {
       await expect(sec.locator('.flow')).toHaveAttribute(
         'aria-label',
