@@ -1,11 +1,11 @@
 # Frozen Heart
 
-**Weak Fiat-Shamir · transcript binding in NIZKs**
+**Fiat-Shamir transcript binding in Schnorr proofs**
 
-A zero-knowledge proof forged for a statement its author cannot prove — because the
-challenge hash omitted one value it should have covered. The proof system is correct; the
-hash input was one field short. Built as a live, hand-rolled Schnorr proof over
-ristretto255 that you can break yourself against the real verifier.
+This classroom Schnorr verifier over ristretto255 compares the effects of omitting the
+prover’s commitment and omitting the public statement from the challenge hash.
+[Bernhard, Pereira and Warinschi](https://doi.org/10.1007/978-3-642-34961-4_38) use
+“weak Fiat-Shamir” for the variant that retains the commitment and omits the statement.
 
 > **Not production cryptography — a teaching demo.** Everything runs in your browser; keys
 > and nonces live only in memory for the session and are never persisted or transmitted.
@@ -49,7 +49,7 @@ by the profile. The security argument models the challenge hash as a random orac
 3. **Break it yourself** — forge a proof for a target public key **whose secret you do not
    have** (the forge code is only ever handed the public key). Two **independent**
    indicators are rendered side by side: the raw *cryptographic result* (did the equation
-   balance?) and the *security verdict* (ACCEPTED / HELD / ALARM). Under weak Fiat-Shamir you
+   balance?) and the *security verdict* (ACCEPTED / HELD / ALARM). With the commitment omitted, you
    see "Equation HOLDS ✓" next to "ALARM ⚠" — a forged proof that verifies is never green.
 4. **The omission ladder** — drop each field in turn and see the verdict the *real verifier*
    returns: only dropping the commitment `R` is fatal; dropping the message enables replay;

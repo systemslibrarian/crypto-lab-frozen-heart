@@ -163,7 +163,7 @@ function hero(): HTMLElement {
   return el('header', { class: 'cl-hero' }, [
     el('div', { class: 'cl-hero-main' }, [
       el('h1', { class: 'cl-hero-title' }, ['Frozen Heart']),
-      el('p', { class: 'cl-hero-sub' }, ['Weak Fiat-Shamir · transcript binding in NIZKs']),
+      el('p', { class: 'cl-hero-sub' }, ['Fiat-Shamir transcript binding in Schnorr proofs']),
       el('p', { class: 'cl-hero-desc' }, [
         'Runs a real hand-rolled Schnorr proof over ristretto255, turns it non-interactive with Fiat-Shamir, then lets you drop one value from the challenge hash and forge a proof the real verifier accepts.',
       ]),
@@ -175,7 +175,7 @@ function hero(): HTMLElement {
     el('aside', { class: 'cl-hero-why', 'aria-label': 'Why it matters' }, [
       el('span', { class: 'cl-hero-why-label' }, ['WHY IT MATTERS']),
       el('p', { class: 'cl-hero-why-text' }, [
-        'In 2022 the same one-line mistake — a Fiat-Shamir hash missing part of the transcript — let attackers forge proofs across independent production systems. The proof math was correct; the hash input was one value short.',
+        'In 2022, Trail of Bits disclosed soundness flaws in several proof implementations that omitted required inputs from their Fiat-Shamir challenge hashes. The omitted inputs differed by construction.',
       ]),
     ]),
   ])

@@ -22,6 +22,9 @@ async function mountClassroom(page: import('@playwright/test').Page) {
 
 test('the published explanations distinguish statement evidence from context', async ({ page }) => {
   await mountClassroom(page)
+  await expect(page.locator('.cl-hero-sub')).toHaveText('Fiat-Shamir transcript binding in Schnorr proofs')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /different effects of omitting the commitment or the statement/)
+  await expect(page.locator('.cl-hero-why')).toContainText('The omitted inputs differed by construction.')
   await expect(page.getByText('The effect of an omission depends on which field is missing.', { exact: false })).toBeVisible()
   await expect(page.locator('#sec-ladder')).toContainText('The helper computes a witness for the newly selected key.')
   const explanation = page.getByText('Why is Fiat-Shamir “sound” at all? (random-oracle model)', { exact: true })
