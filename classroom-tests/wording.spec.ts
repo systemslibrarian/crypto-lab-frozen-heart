@@ -31,6 +31,11 @@ test('the published explanations distinguish statement evidence from context', a
   await explanation.press('Enter')
   await expect(page.locator('#sec-frozen')).toContainText('Applying that model to concrete SHA-512 is a separate assumption.')
   await expect(page.getByText('This profile — bind statement, commitment and context', { exact: false })).toBeVisible()
+  const audit = page.locator('#sec-audit')
+  await expect(audit.getByText('This profile — bind statement, commitment and context', { exact: false })).toBeVisible()
+  await expect(audit).toContainText('frame(domain, G, pk, R, msg)')
+  await expect(audit).toContainText('In this exhibit, omitting the message permits replay under a different message.')
+
   const scan = await new AxeBuilder({ page }).include('#sec-frozen').include('#sec-ladder')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(scan.violations).toEqual([])

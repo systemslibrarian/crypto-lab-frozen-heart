@@ -1230,11 +1230,10 @@ function auditPanel(): HTMLElement {
           '// solve R = [s]G - [c]pk  → forgery',
         ]),
         codeBlock('This profile — bind statement, commitment and context', 'good', [
-          '// include the statement, commitment and message',
-          'c = H(G, pk, R, msg)',
+          '// frame each field with a tag and byte length',
+          'c = hashToScalar(frame(domain, G, pk, R, msg))',
           's = k + c*x',
-          '// R is pinned before c exists;',
-          '// no back-solving is possible',
+          '// The verifier derives c from the same framed inputs.',
         ]),
       ]),
       el('h3', {}, ['Checklist for this Schnorr profile']),
@@ -1250,8 +1249,8 @@ function auditPanel(): HTMLElement {
           '). Missing it unbinds the proof from any particular instance.',
         ]),
         el('li', {}, [
-          el('strong', {}, ['The message / context, with domain separation.']),
-          ' Missing it permits cross-context replay.',
+          el('strong', {}, ['The message or context.']),
+          ' In this exhibit, omitting the message permits replay under a different message.',
         ]),
         el('li', {}, [
           el('strong', {}, ['A domain-separation tag']),
@@ -1259,7 +1258,7 @@ function auditPanel(): HTMLElement {
         ]),
         el('li', {}, [
           el('strong', {}, ['Not every omission is equal.']),
-          ' A missing commitment forges; a missing message replays; a missing statement unbinds. Triage by which value left the hash.',
+          ' For this profile, inspect which field is missing and which guarantee that field supports.',
         ]),
       ]),
     ]),
