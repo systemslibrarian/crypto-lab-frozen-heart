@@ -27,6 +27,8 @@ test('the published explanations distinguish statement evidence from context', a
   await expect(page.locator('.cl-hero-why')).toContainText('The omitted inputs differed by construction.')
   await expect(page.getByText('The effect of an omission depends on which field is missing.', { exact: false })).toBeVisible()
   await expect(page.locator('#sec-ladder')).toContainText('The helper computes a witness for the newly selected key.')
+  await expect(page.locator('#sec-ladder')).toContainText('“Fatal” means the fixed-target check accepted a witness-free proof.')
+  await expect(page.locator('#sec-ladder')).toContainText('The other checks measure statement and message binding separately.')
   const explanation = page.getByText('Why is Fiat-Shamir “sound” at all? (random-oracle model)', { exact: true })
   await explanation.press('Enter')
   await expect(page.locator('#sec-frozen')).toContainText('Applying that model to concrete SHA-512 is a separate assumption.')

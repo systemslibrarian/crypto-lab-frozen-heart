@@ -1026,6 +1026,9 @@ function ladderPanel(): HTMLElement {
       el('code', {}, ['H(G, pk, R, m)']),
       ' at a time. Each severity chip comes from three checks: the fixed-target attempt, acceptance of a newly selected key and proof, and replay under a second message. The helper computes a witness for the newly selected key. The italic text explains each case.',
     ]),
+    el('p', { class: 'lead' }, [
+      'Here, “Fatal” means the fixed-target check accepted a witness-free proof. The other checks measure statement and message binding separately. These results apply to this Schnorr profile.',
+    ]),
     el('div', { class: 'card' }, [
       list,
       el('details', {}, [

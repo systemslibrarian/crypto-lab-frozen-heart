@@ -41,10 +41,10 @@ by the profile. The security argument models the challenge hash as a random orac
 ## Exhibits
 
 1. **The transform, stepped** — a real Schnorr proof walked through Commit → Challenge →
-   Respond → Verify, with a toggle between the interactive protocol (a live verifier throws
-   a random challenge) and the non-interactive Fiat-Shamir version (a hash plays the
-   verifier). Shows the exact substitution and why the ordering — commit `R` *before* the
-   challenge — is what keeps it honest.
+   Respond → Verify, with a toggle between an interactive exchange (the verifier samples a
+   random challenge) and the non-interactive Fiat-Shamir version (prover and verifier
+   derive the challenge from the transcript hash). Shows how the challenge binds the
+   earlier commitment and statement in this profile.
 2. **What is "the transcript"?** — toggle which of `{G, pk, R, m}` the challenge hash
    covers; the formula `c = H(...)` updates live.
 3. **Break it yourself** — forge a proof for a target public key **whose secret you do not
@@ -52,10 +52,10 @@ by the profile. The security argument models the challenge hash as a random orac
    indicators are rendered side by side: the raw *cryptographic result* (did the equation
    balance?) and the *security verdict* (ACCEPTED / HELD / ALARM). With the commitment omitted, you
    see "Equation HOLDS ✓" next to "ALARM ⚠" — a forged proof that verifies is never green.
-4. **The omission ladder** — drop each field in turn and see the verdict the *real verifier*
-   returns: only dropping the commitment `R` is fatal; dropping the message enables replay;
-   dropping the public key leaves proofs unbound to any identity; dropping the generator is
-   harmless in one fixed group. Each rung's severity is *derived* from three measurements
+4. **The omission ladder** — compare three checks in this Schnorr profile. The bench uses
+   “Fatal” when its fixed-target check accepts a witness-free proof. Omitting the public
+   key weakens statement binding, and omitting the message weakens context binding. The
+   generator is fixed by this profile. Each rung's severity is *derived* from three measurements
    taken live against the real verifier — a fixed-target forgery attempt, an adaptive-statement
    key-and-proof check, and a replay of one honest proof under a second message —
    and all three readings are shown next to the chip. The severity is never switched on the
