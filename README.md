@@ -21,6 +21,7 @@ without revealing `x`.
 
 Fiat-Shamir replaces the verifier's random challenge with a hash of the transcript. In the non-interactive view, the prover computes the commitment and challenge locally, then sends the pair (R, s). The verifier recomputes the challenge and checks the equation.
 In this Schnorr profile the challenge binds the statement and commitment `R`.
+Changing the proof mode or resetting returns the stepper to Ready. The next proof generates a fresh nonce and commitment.
 Binding the message addresses reuse in a different context. The generator is fixed
 by the profile. The security argument models the challenge hash as a random oracle.
 

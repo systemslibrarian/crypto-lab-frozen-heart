@@ -89,3 +89,27 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(scan.violations).toEqual([])
 })
+
+test('changing proof mode retires the prior commitment before any new response', async ({ page }) => {
+  await mountClassroom(page)
+  const panel = page.locator('#sec-transform')
+  const ready = panel.getByRole('button', { name: 'Start: Commit' })
+  const diagram = panel.getByRole('img', { name: /Sequence diagram/ })
+
+  await ready.press('Enter')
+  const commitment = await diagram.locator('.flow-val').first().innerText()
+  await panel.getByRole('button', { name: 'Next: Challenge' }).press('Enter')
+  await panel.getByRole('button', { name: 'Next: Respond' }).press('Enter')
+  await panel.getByRole('button', { name: 'Next: Verify' }).press('Enter')
+  await expect(panel.locator('.eqcompare')).toBeVisible()
+
+  const mode = panel.getByRole('button', { name: /Non-interactive/ })
+  await mode.press('Space')
+  await expect(mode).toBeFocused()
+  await expect(ready).toBeEnabled()
+  await expect(diagram.locator('.flow-val')).toHaveCount(0)
+  await expect(panel.locator('.eqcompare')).toHaveCount(0)
+  await ready.press('Enter')
+  await expect(diagram.locator('.flow-val')).toHaveCount(1)
+  await expect(diagram.locator('.flow-val').first()).not.toHaveText(commitment)
+})

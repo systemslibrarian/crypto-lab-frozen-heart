@@ -231,6 +231,14 @@ const tState = {
   c: 0n as Scalar,
   s: 0n as Scalar,
 }
+function retireTransform(): void {
+  tState.step = 0
+  tState.k = 0n
+  tState.R = G
+  tState.c = 0n
+  tState.s = 0n
+}
+
 const TMSG = enc.encode('I know the secret key behind pk')
 
 function transformPanel(): HTMLElement {
@@ -244,7 +252,7 @@ function transformPanel(): HTMLElement {
     button.addEventListener('click', () => {
       if (tState.mode === mode) return
       tState.mode = mode
-      tState.step = Math.min(tState.step, 1)
+      retireTransform()
       updateModes()
       renderTransform(body)
     })
@@ -264,7 +272,7 @@ function transformPanel(): HTMLElement {
     el('p', { class: 'lead' }, [
       'Step through a real Schnorr proof of knowledge of a private key. Watch what the Fiat-Shamir transform actually substitutes — the verifier’s coin flip becomes a hash — and note the ordering that keeps it honest: the commitment ',
       el('code', {}, ['R']),
-      ' is fixed before the challenge exists.',
+      ' is fixed before the challenge exists. Changing modes starts a new proof with a fresh nonce and commitment.',
     ]),
     el('details', { class: 'notation' }, [
       el('summary', {}, ['New to the notation? Read this first']),
@@ -512,7 +520,7 @@ function renderTransform(body: HTMLElement, focusControl = false): void {
   })
   const reset = el('button', { type: 'button' }, ['Reset'])
   reset.addEventListener('click', () => {
-    tState.step = 0
+    retireTransform()
     renderTransform(body, true)
   })
   body.append(el('div', { class: 'btn-row', style: 'margin-top:0.9rem' }, [next, reset]))
