@@ -5,9 +5,12 @@ async function mountClassroom(page: import('@playwright/test').Page) {
   await page.route('**/src/main.ts', async route => {
     const source = await route.fetch()
     const text = await source.text()
-    const mount = /transcriptAndBreak\(\),/
-    if (!mount.test(text)) throw new Error('Reviewed mount point changed')
-    await route.fulfill({ response: source, body: text.replace(mount, '') })
+    const comparison = /^function headlineCompare\(\) \{[\s\S]*?^\}/m
+    if (!comparison.test(text)) throw new Error('Reviewed comparison function changed')
+    await route.fulfill({
+      response: source,
+      body: text.replace(comparison, 'function headlineCompare() { return document.createElement("div"); }'),
+    })
   })
   await page.route('**/src/schnorr/forge.ts', route => route.fulfill({
     contentType: 'text/javascript',
@@ -115,3 +118,30 @@ test('changing proof mode retires the prior commitment before any new response',
   await expect(diagram.locator('.flow-val')).toHaveCount(1)
   await expect(diagram.locator('.flow-val').first()).not.toHaveText(commitment)
 })
+
+for (const mode of ['unavailable', 'denied'] as const) {
+  test(`the message sharing disclosure and clipboard fallback are visible when clipboard access is ${mode}`, async ({ page }) => {
+    await page.addInitScript((condition) => {
+      const clipboard = condition === 'unavailable' ? undefined : {
+        writeText: async () => { throw new DOMException('Clipboard denied', 'NotAllowedError') },
+      }
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard })
+    }, mode)
+    await mountClassroom(page)
+    const panel = page.locator('#sec-break')
+    await panel.getByText('Custom transcript (toggle individual fields)', { exact: true }).click()
+    const input = panel.getByLabel('Message / context m')
+    await expect(input).toHaveAccessibleDescription(/message is included in the page address and in copied links/)
+    const example = 'classroom example + 漢 & #'
+    await input.fill(example)
+    const button = panel.getByRole('button', { name: 'Copy link to this state' })
+    await button.press('Enter')
+    const status = panel.getByRole('status').filter({ hasText: 'Clipboard copy unavailable' })
+    await expect(status).toContainText('Copy the address from your browser')
+    await expect(button).toBeFocused()
+    expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('m')).toBe(example)
+    const scan = await new AxeBuilder({ page }).include('#sec-break')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(scan.violations).toEqual([])
+  })
+}

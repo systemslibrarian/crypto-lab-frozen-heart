@@ -658,7 +658,13 @@ function transcriptAndBreak(): HTMLElement {
 
   // message input
   const msgId = 'break-msg'
-  const msgInput = el('input', { type: 'text', id: msgId, class: 'text-input', value: breakState.message }) as HTMLInputElement
+  const msgInput = el('input', {
+    type: 'text',
+    id: msgId,
+    class: 'text-input',
+    value: breakState.message,
+    'aria-describedby': 'break-message-sharing',
+  }) as HTMLInputElement
   msgInput.addEventListener('input', () => {
     breakState.message = msgInput.value
     breakState.result = null
@@ -731,16 +737,20 @@ function transcriptAndBreak(): HTMLElement {
   })
 
   const copyBtn = el('button', { type: 'button', class: 'ghost' }, ['Copy link to this state'])
-  copyBtn.addEventListener('click', () => {
+  const copyStatus = el('p', { role: 'status' })
+  copyBtn.addEventListener('click', async () => {
     persistState()
-    const done = (t: string): void => {
-      copyBtn.textContent = t
-      setTimeout(() => (copyBtn.textContent = 'Copy link to this state'), 1600)
+    const link = location.href
+    copyStatus.textContent = ''
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(link)
+      copyStatus.textContent = link === location.href
+        ? 'Copied the current settings and message.'
+        : 'Copied earlier settings and message. Copy again for the current address.'
+    } catch {
+      copyStatus.textContent = 'Clipboard copy unavailable. Copy the address from your browser.'
     }
-    navigator.clipboard?.writeText(location.href).then(
-      () => done('Copied ✓'),
-      () => done('Copy failed'),
-    )
   })
 
   const section = el('section', { id: 'sec-break' }, [
@@ -767,11 +777,15 @@ function transcriptAndBreak(): HTMLElement {
         el('div', { style: 'margin-top:0.8rem' }, [
           el('label', { for: msgId, class: 'field-label' }, ['Message / context m']),
           msgInput,
+          el('p', { id: 'break-message-sharing' }, [
+            'Use sample text. This message is included in the page address and in copied links.',
+          ]),
         ]),
       ]),
       el('div', { style: 'margin-top:0.9rem' }, [formulaEl]),
       orderMount,
       el('div', { class: 'btn-row', style: 'margin-top:0.9rem' }, [forgeBtn, honestBtn, copyBtn]),
+      copyStatus,
       resultMount,
       el('p', { class: 'what-isnt' }, [
         el('strong', {}, ['What a forgery here is and is not: ']),
