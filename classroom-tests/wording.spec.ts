@@ -145,3 +145,31 @@ for (const mode of ['unavailable', 'denied'] as const) {
     expect(scan.violations).toEqual([])
   })
 }
+
+test('editing a classroom link retires the previous clipboard receipt', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (link: string) => sessionStorage.setItem('classroom-link', link) },
+    })
+  })
+  await mountClassroom(page)
+  const panel = page.locator('#sec-break')
+  await panel.getByText('Custom transcript (toggle individual fields)', { exact: true }).click()
+  const input = panel.getByLabel('Message / context m')
+  const button = panel.getByRole('button', { name: 'Copy link to this state' })
+  const status = panel.locator('.btn-row + p[role=status]')
+  await input.fill('First classroom message')
+  await button.press('Enter')
+  await expect(status).toContainText('Copied the current settings and message.')
+  await input.fill('Second classroom message')
+  await expect(status).toBeEmpty()
+  await button.press('Enter')
+  const copied = await page.evaluate(() => sessionStorage.getItem('classroom-link'))
+  expect(new URLSearchParams(new URL(copied!).hash.slice(1)).get('m')).toBe('Second classroom message')
+  await panel.locator('#ft-message').press('Space')
+  await expect(status).toBeEmpty()
+  await expect(panel.locator('#ft-message')).toBeFocused()
+  const { violations } = await new AxeBuilder({ page }).include('#sec-break')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+})

@@ -600,6 +600,12 @@ function transcriptAndBreak(): HTMLElement {
   const orderMount = el('div', { id: 'ordering-mount' })
   const resultMount = el('div', { id: 'break-result' })
   const guideBanner = el('div', { class: 'guide-banner', role: 'status', 'aria-live': 'polite', hidden: true })
+  const copyStatus = el('p', { role: 'status' })
+
+  function persistEditedState(): void {
+    copyStatus.textContent = ''
+    persistState()
+  }
 
   const FIELD_ORDER: [keyof TranscriptFields, string][] = [
     ['g', 'G'],
@@ -645,7 +651,7 @@ function transcriptAndBreak(): HTMLElement {
       renderOrder()
       breakState.result = null
       renderBreakResult(resultMount)
-      persistState()
+      persistEditedState()
       updatePresetActive()
     })
     toggles.append(
@@ -669,7 +675,7 @@ function transcriptAndBreak(): HTMLElement {
     breakState.message = msgInput.value
     breakState.result = null
     renderBreakResult(resultMount)
-    persistState()
+    persistEditedState()
   })
 
   // presets
@@ -683,7 +689,7 @@ function transcriptAndBreak(): HTMLElement {
     renderOrder()
     breakState.result = null
     renderBreakResult(resultMount)
-    persistState()
+    persistEditedState()
     updatePresetActive()
   }
   function updatePresetActive(): void {
@@ -737,7 +743,6 @@ function transcriptAndBreak(): HTMLElement {
   })
 
   const copyBtn = el('button', { type: 'button', class: 'ghost' }, ['Copy link to this state'])
-  const copyStatus = el('p', { role: 'status' })
   copyBtn.addEventListener('click', async () => {
     persistState()
     const link = location.href
