@@ -100,14 +100,11 @@ The lab *is* the "what can go wrong," reproduced honestly:
 
 ## Real-World Usage
 
-The **Frozen Heart** vulnerabilities (Trail of Bits, 2022) were exactly this bug, found
-independently across unrelated codebases: Girault's Schnorr-style proof of knowledge (in
-threshold-signature libraries), Bulletproofs range proofs, and PlonK zk-SNARKs. Each spec
-said "hash the transcript"; each implementer decided for themselves what that included, and
-some left a value out. Each fix had to bind the values required by its
-construction. Impact varied by construction, and every issue
-was responsibly disclosed and patched — this lab reproduces the *class* of bug on the
-minimal Schnorr vehicle, not any specific product's exploit.
+In its [2022 coordinated disclosure](https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/),
+Trail of Bits described Fiat–Shamir transcript omissions in implementations of Girault's
+proof of knowledge, Bulletproofs, and PlonK. The missing challenge inputs and their
+effects differed by construction. This lab uses a small Schnorr example to illustrate
+the shared lesson: a challenge must bind the public values required by its proof system.
 
 ## How to Run Locally
 
