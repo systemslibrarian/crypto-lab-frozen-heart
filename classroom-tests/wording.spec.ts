@@ -173,3 +173,45 @@ test('editing a classroom link retires the previous clipboard receipt', async ({
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations).toEqual([])
 })
+
+test('a pending clipboard write keeps its place when the classroom message changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const writes: string[] = []
+    const completions: Array<() => void> = []
+    Reflect.set(window, 'classroomClipboardWrites', writes)
+    Reflect.set(window, 'finishClassroomClipboardWrite', () => completions.shift()?.())
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (link: string) => {
+        writes.push(link)
+        return new Promise<void>(resolve => completions.push(resolve))
+      } },
+    })
+  })
+  await mountClassroom(page)
+  const panel = page.locator('#sec-break')
+  await panel.getByText('Custom transcript (toggle individual fields)', { exact: true }).click()
+  const input = panel.getByLabel('Message / context m')
+  const button = panel.getByRole('button', { name: 'Copy link to this state' })
+  const status = panel.locator('.btn-row + p[role=status]')
+  const writes = () => page.evaluate(() => Reflect.get(window, 'classroomClipboardWrites') as string[])
+  const finishWrite = () => page.evaluate(() => Reflect.get(window, 'finishClassroomClipboardWrite')())
+
+  await input.fill('First example')
+  await button.press('Enter')
+  await expect(button).toBeFocused()
+  await input.fill('Second example')
+  await button.press('Enter')
+  expect(await writes()).toHaveLength(1)
+  await expect(button).toHaveAttribute('aria-disabled', 'true')
+  await expect(status).toContainText('Copy in progress')
+  await finishWrite()
+
+  await expect(status).toContainText('Copied earlier settings and message')
+  await expect(button).toBeFocused()
+  await button.press('Enter')
+  const copies = await writes()
+  expect(copies.map(link => new URLSearchParams(new URL(link).hash.slice(1)).get('m')))
+    .toEqual(['First example', 'Second example'])
+  await finishWrite()
+  await expect(status).toHaveText('Copied the current settings and message.')
+})

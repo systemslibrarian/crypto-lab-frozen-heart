@@ -601,9 +601,10 @@ function transcriptAndBreak(): HTMLElement {
   const resultMount = el('div', { id: 'break-result' })
   const guideBanner = el('div', { class: 'guide-banner', role: 'status', 'aria-live': 'polite', hidden: true })
   const copyStatus = el('p', { role: 'status' })
+  let copyPending = false
 
   function persistEditedState(): void {
-    copyStatus.textContent = ''
+    if (!copyPending) copyStatus.textContent = ''
     persistState()
   }
 
@@ -744,9 +745,12 @@ function transcriptAndBreak(): HTMLElement {
 
   const copyBtn = el('button', { type: 'button', class: 'ghost' }, ['Copy link to this state'])
   copyBtn.addEventListener('click', async () => {
+    if (copyPending) return
     persistState()
     const link = location.href
-    copyStatus.textContent = ''
+    copyPending = true
+    copyBtn.setAttribute('aria-disabled', 'true')
+    copyStatus.textContent = 'Copy in progress.'
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable')
       await navigator.clipboard.writeText(link)
@@ -755,6 +759,9 @@ function transcriptAndBreak(): HTMLElement {
         : 'Copied earlier settings and message. Copy again for the current address.'
     } catch {
       copyStatus.textContent = 'Clipboard copy unavailable. Copy the address from your browser.'
+    } finally {
+      copyPending = false
+      copyBtn.removeAttribute('aria-disabled')
     }
   })
 
