@@ -243,6 +243,8 @@ const TMSG = enc.encode('I know the secret key behind pk')
 
 function transformPanel(): HTMLElement {
   const body = el('div', {})
+  // Keep the status in the DOM while the proof diagram and controls are redrawn.
+  const status = el('p', { class: 'sr-only', role: 'status', 'aria-atomic': 'true' })
   const modes = [
     ['interactive', 'Interactive (live verifier)'],
     ['noninteractive', 'Non-interactive (Fiat-Shamir)'],
@@ -254,7 +256,7 @@ function transformPanel(): HTMLElement {
       tState.mode = mode
       retireTransform()
       updateModes()
-      renderTransform(body)
+      renderTransform(body, status)
     })
     return button
   })
@@ -272,7 +274,7 @@ function transformPanel(): HTMLElement {
     el('p', { class: 'lead' }, [
       'Step through a real Schnorr proof of knowledge of a private key. Watch what the Fiat-Shamir transform actually substitutes — the verifier’s coin flip becomes a hash — and note the ordering that keeps it honest: the commitment ',
       el('code', {}, ['R']),
-      ' is fixed before the challenge exists. Changing modes starts a new proof with a fresh nonce and commitment.',
+      ' is fixed before the challenge exists. Changing modes resets the proof. Press Start to sample a fresh nonce and compute the new commitment.',
     ]),
     el('details', { class: 'notation' }, [
       el('summary', {}, ['New to the notation? Read this first']),
@@ -318,6 +320,7 @@ function transformPanel(): HTMLElement {
     el('div', { class: 'card' }, [
       el('div', { class: 'btn-row', role: 'group', 'aria-label': 'Protocol mode' }, modeButtons),
       body,
+      status,
       el('details', {}, [
         el('summary', {}, ['Wait — isn’t this just a Schnorr signature?']),
         el('p', {}, [
@@ -326,7 +329,7 @@ function transformPanel(): HTMLElement {
       ]),
     ]),
   ])
-  renderTransform(body)
+  renderTransform(body, status)
   return section
 }
 
@@ -462,12 +465,12 @@ function stepExplainer(): HTMLElement {
       body: [
         ni ? 'The verifier recomputes c from the transcript and compares both sides of ' : 'The verifier compares both sides of ',
         el('code', {}, ['[s]G = R + [c]pk']),
-        ' and compares them byte-for-byte — no secret needed to check.',
+        ' byte for byte. The verifier needs no secret to check the equation.',
       ],
     },
   ]
   const it = items[tState.step]
-  return el('div', { class: 'step-explainer', role: 'status', 'aria-live': 'polite' }, [
+  return el('div', { class: 'step-explainer' }, [
     el('div', { class: 'step-explainer-title' }, [it.title]),
     el('p', { class: 'step-explainer-body' }, it.body),
   ])
@@ -492,10 +495,11 @@ function equalityCompare(aHex: string, bHex: string): HTMLElement {
   ])
 }
 
-function renderTransform(body: HTMLElement, focusControl = false): void {
+function renderTransform(body: HTMLElement, status: HTMLElement, focusControl = false): void {
   body.replaceChildren()
-  body.append(flowDiagram(tState.mode, tState.step))
-  body.append(stepExplainer())
+  const explainer = stepExplainer()
+  body.append(flowDiagram(tState.mode, tState.step), explainer)
+  let announcement = Array.from(explainer.children, (child) => child.textContent).join('. ')
 
   if (tState.step >= 4) {
     const lhs = mulG(tState.s)
@@ -504,6 +508,7 @@ function renderTransform(body: HTMLElement, focusControl = false): void {
       : tState.c
     const rhsReal = tState.R.add(mul(verifierChallenge, own.statement.pk))
     const holds = hexPoint(lhs) === hexPoint(rhsReal)
+    announcement += holds ? ' Honest proof accepted.' : ' Verification failed.'
     body.append(
       el('div', { style: 'margin-top:0.9rem' }, [
         equalityCompare(hexPoint(lhs), hexPoint(rhsReal)),
@@ -516,15 +521,16 @@ function renderTransform(body: HTMLElement, focusControl = false): void {
   next.disabled = tState.step >= 4
   next.addEventListener('click', () => {
     advanceTransform()
-    renderTransform(body, true)
+    renderTransform(body, status, true)
   })
   const reset = el('button', { type: 'button' }, ['Reset'])
   reset.addEventListener('click', () => {
     retireTransform()
-    renderTransform(body, true)
+    renderTransform(body, status, true)
   })
   body.append(el('div', { class: 'btn-row', style: 'margin-top:0.9rem' }, [next, reset]))
   if (focusControl) (next.disabled ? reset : next).focus()
+  status.textContent = announcement
 }
 
 function nextLabel(): string {
