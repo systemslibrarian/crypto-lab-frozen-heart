@@ -11,6 +11,7 @@
  * *value*, not just a wrong label.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import {
   mulG,
   mul,
@@ -439,7 +440,12 @@ for (const mode of ['interactive', 'noninteractive'] as const) {
     const sec = page.locator('#sec-transform')
     if (mode === 'noninteractive') {
       await sec.getByRole('button', { name: /^Non-interactive/ }).click()
-      await expect(sec.locator('.flow-self').filter({ hasText: 'c = H(' })).toHaveText(/c = H\(G, pk, R, m\)/)
+      await expect(sec.locator('.flow-self').filter({ hasText: 'c = H(' })).toHaveText(/c = H\(domain, G, pk, R, m\)/)
+      await sec.getByRole('button', { name: 'Start: Commit' }).click()
+      await sec.getByRole('button', { name: 'Next: Challenge' }).click()
+      await expect(sec.locator('.step-explainer')).toContainText('fixed domain tag identifies this proof profile')
+      await expect(sec.locator('.step-explainer')).toContainText('type tag and byte length')
+      await expect(page.locator('#sec-break')).toContainText('Every policy also hashes the fixed domain tag first.')
     } else {
       await expect(sec.locator('.flow')).toHaveAttribute(
         'aria-label',
@@ -466,6 +472,11 @@ for (const mode of ['interactive', 'noninteractive'] as const) {
     )
     await expect(row.locator('.indicator').nth(1).locator('.indicator-value')).toHaveText(/HONEST PROOF ACCEPTED/)
     await expect(row.locator('.indicator').nth(1)).toHaveClass(/\bgood\b/)
+    if (mode === 'noninteractive') {
+      const scan = await new AxeBuilder({ page }).include('#sec-transform')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+      expect(scan.violations).toEqual([])
+    }
   })
 }
 

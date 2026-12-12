@@ -395,7 +395,7 @@ function flowDiagram(mode: TMode, step: number): HTMLElement {
         : msgRow(1, 'to-right', 'R = [k]G', 'commit', rVal),
       ni
         ? el('div', { class: `flow-self${stateCls(2)}` }, [
-            el('span', { class: 'flow-chip accent' }, ['c = H(G, pk, R, m)']),
+            el('span', { class: 'flow-chip accent' }, ['c = H(domain, G, pk, R, m)']),
             el('span', { class: 'flow-self-note' }, ['prover hashes locally']),
             valChip(cVal),
           ])
@@ -431,8 +431,8 @@ function stepExplainer(): HTMLElement {
       body: ni
         ? [
             'The prover computes the challenge locally as ',
-            el('code', {}, ['c = H(G, pk, R, m)']),
-            '. Because ',
+            el('code', {}, ['c = H(domain, G, pk, R, m)']),
+            '. The fixed domain tag identifies this proof profile. Each field has a type tag and byte length before its contents. Because ',
             el('code', {}, ['R']),
             ' is inside the hash, ',
             el('code', {}, ['c']),
@@ -788,6 +788,7 @@ function transcriptAndBreak(): HTMLElement {
     el('div', { class: 'card' }, [
       guideBanner,
       el('h3', {}, ['Choose what the challenge hash covers']),
+      el('p', {}, ['These formulas list the selectable fields. Every policy also hashes the fixed domain tag first.']),
       presetRow,
       el('details', { class: 'custom-transcript' }, [
         el('summary', {}, ['Custom transcript (toggle individual fields)']),

@@ -46,7 +46,7 @@ by the profile. The security argument models the challenge hash as a random orac
    derive the challenge from the transcript hash). Shows how the challenge binds the
    earlier commitment and statement in this profile.
 2. **What is "the transcript"?** — toggle which of `{G, pk, R, m}` the challenge hash
-   covers; the formula `c = H(...)` updates live.
+   covers; the formula `c = H(...)` lists the selected fields. Every policy also hashes the fixed domain tag first. Each transcript field is tagged and length-prefixed.
 3. **Break it yourself** — forge a proof for a target public key **whose secret you do not
    have** (the forge code is only ever handed the public key). Two **independent**
    indicators are rendered side by side: the raw *cryptographic result* (did the equation
