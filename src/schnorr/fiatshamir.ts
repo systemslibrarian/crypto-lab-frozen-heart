@@ -18,7 +18,7 @@ import type { TranscriptFields } from './types'
 
 const enc = new TextEncoder()
 
-/** Fixed domain-separation tag so this challenge can't collide with another protocol's. */
+/** Fixed tag that distinguishes this profile in the framed hash input. */
 const DOMAIN = enc.encode('crypto-lab-frozen-heart/schnorr-ristretto255/v1')
 
 /** A length-prefixed field so concatenation is unambiguous (no field-boundary confusion). */

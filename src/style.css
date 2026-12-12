@@ -797,6 +797,10 @@ details[open] summary {
   color: var(--text-dim);
   font-size: 0.95rem;
 }
+.step-values dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}
 
 /* compute-both-sides-and-compare (verification equation) */
 .eqcompare {

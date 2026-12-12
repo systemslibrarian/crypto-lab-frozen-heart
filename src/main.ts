@@ -338,7 +338,7 @@ function transformPanel(): HTMLElement {
  * the active message and reveals its real value in place; toggling the mode morphs the
  * Verifier lane into a Hash box and the returned-challenge arrow into a value the hash
  * computes on its own side. It is a single graphic (role="img") with a text alternative;
- * live values and the current-step prose are announced through a separate status region.
+ * full public values are available in the readout, and the current step is announced separately.
  * All motion is tied to the Next button and the mode toggle — never idle.
  */
 function flowDiagram(mode: TMode, step: number): HTMLElement {
@@ -432,7 +432,7 @@ function stepExplainer(): HTMLElement {
         ? [
             'The prover computes the challenge locally as ',
             el('code', {}, ['c = H(domain, G, pk, R, m)']),
-            '. The fixed domain tag identifies this proof profile. Each field has a type tag and byte length before its contents. Because ',
+            '. The fixed domain tag identifies this proof profile. Each field has a type tag and byte length before its contents. Framing distinguishes hash inputs; different inputs can still reduce to the same scalar. Because ',
             el('code', {}, ['R']),
             ' is inside the hash, ',
             el('code', {}, ['c']),
@@ -496,10 +496,24 @@ function equalityCompare(aHex: string, bHex: string): HTMLElement {
 }
 
 function renderTransform(body: HTMLElement, status: HTMLElement, focusControl = false): void {
+  const showValues = body.querySelector<HTMLDetailsElement>('.step-values')?.open ?? false
   body.replaceChildren()
   const explainer = stepExplainer()
   body.append(flowDiagram(tState.mode, tState.step), explainer)
   let announcement = Array.from(explainer.children, (child) => child.textContent).join('. ')
+
+  if (tState.step >= 1) {
+    const values = [['Commitment R', hexPoint(tState.R)]]
+    if (tState.step >= 2) values.push(['Challenge c', hexScalar(tState.c)])
+    if (tState.step >= 3) values.push(['Response s', hexScalar(tState.s)])
+    body.append(el('details', { class: 'step-values notation', open: showValues }, [
+      el('summary', {}, ['Inspect the full public proof values']),
+      el('dl', {}, values.flatMap(([label, value]) => [
+        el('dt', {}, [label]),
+        el('dd', {}, [el('code', {}, [value])]),
+      ])),
+    ]))
+  }
 
   if (tState.step >= 4) {
     const lhs = mulG(tState.s)
