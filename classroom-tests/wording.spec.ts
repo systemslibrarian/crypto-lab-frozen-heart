@@ -28,6 +28,8 @@ test('the published explanations distinguish statement evidence from context', a
   await expect(page.locator('.cl-hero-sub')).toHaveText('Fiat-Shamir transcript binding in Schnorr proofs')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /different effects of omitting the commitment or the statement/)
   await expect(page.locator('.cl-hero-why')).toContainText('The omitted inputs differed by construction.')
+  await expect(page.getByText('A proof of knowledge shows that the prover knows a witness.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Zero knowledge means that the proof reveals nothing beyond the truth of the statement.', { exact: false })).toBeVisible()
   await expect(page.getByText('The effect of an omission depends on which field is missing.', { exact: false })).toBeVisible()
   await expect(page.locator('#sec-ladder')).toContainText('The helper computes a witness for the newly selected key.')
   await expect(page.locator('#sec-ladder')).toContainText('“Fatal” means the fixed-target check accepted a witness-free proof.')
@@ -39,6 +41,7 @@ test('the published explanations distinguish statement evidence from context', a
   const audit = page.locator('#sec-audit')
   await expect(audit.getByText('This profile — bind statement, commitment and context', { exact: false })).toBeVisible()
   await expect(audit).toContainText('frame(domain, G, pk, R, msg)')
+  await expect(audit).toContainText('Omitting R loses proof soundness against the fixed statement in this profile.')
   await expect(audit).toContainText('In this exhibit, omitting the message permits replay under a different message.')
 
   const scan = await new AxeBuilder({ page }).include('#sec-frozen').include('#sec-ladder')

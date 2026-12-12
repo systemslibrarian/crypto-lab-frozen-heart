@@ -2,7 +2,8 @@
  * The Fiat-Shamir challenge.
  *
  * In the INTERACTIVE protocol the verifier picks the challenge c at random *after* seeing
- * the commitment R. Fiat-Shamir removes the verifier: it sets c = H(transcript). The
+ * the commitment R. Fiat-Shamir replaces that challenge round with c = H(transcript).
+ * The verifier recomputes c from the same inputs. The
  * demonstrated profile binds the statement and commitment. Message and domain
  * binding address reuse across contexts.
  *

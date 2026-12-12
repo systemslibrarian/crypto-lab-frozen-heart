@@ -148,7 +148,7 @@ assumption this lab pokes at:
 - **Correctness** — honest proofs verify (100 randomized round-trips); the verifier rejects
   every tampered response, commitment, message, and wrong key, and rejects out-of-range
   responses fail-closed (`src/schnorr/schnorr.test.ts`).
-- **Attack tests** — the weak-Fiat-Shamir forgery is *accepted* by the real verifier across
+- **Attack tests** — the commitment-omission forgery is *accepted* by the real verifier across
   50 random targets; the strong transform *rejects* all 50; the omission ladder confirms
   exactly one rung (drop `R`) yields a verifying fixed-target forgery
   (`src/schnorr/forge.test.ts`).
@@ -156,7 +156,7 @@ assumption this lab pokes at:
   driven for real and its verdicts are asserted, not assumed: the forged proof is accepted
   under `drop R` and rejected under every other preset (each with the reason it gives); the
   forgery's own printed `s`, `c`, `R` are fed back through the repo's group code to
-  recover the target key and re-derive the challenge, proving the derivation shown is the
+  reconstruct the target public key and re-derive the challenge, checking that the derivation shown is the
   arithmetic performed; every omission-ladder severity chip is recomputed from the three
   measurements printed beside it; and the stepped transform's verdict is checked against
   the two hex sides the page itself rendered.

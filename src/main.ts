@@ -208,7 +208,7 @@ function intro(): HTMLElement {
       el('span', { class: 'section-kicker' }, ['What is this']),
       el('h2', {}, ['A proof that convinces without revealing']),
       el('p', { class: 'lead' }, [
-        'A zero-knowledge proof lets you convince someone you know a secret — a password, a private key — without showing it. A "Schnorr proof" does exactly that for a private key. Normally it needs a live back-and-forth: you commit, the verifier throws a random challenge, you answer.',
+        'A proof of knowledge shows that the prover knows a witness. Zero knowledge means that the proof reveals nothing beyond the truth of the statement. In the interactive Schnorr example, the witness is the private scalar behind a public key. The prover commits, the verifier samples a random challenge, and the prover responds.',
       ]),
       el('p', { class: 'lead' }, [
         'The ',
@@ -597,7 +597,7 @@ function headlineCompare(): HTMLElement {
   return el('div', { class: 'cmp' }, [
     col('good', 'Strong', 'c = H(G, pk, R, m)', 'R frozen before c', 'verifier REJECTS', strongForged),
     el('div', { class: 'cmp-delta', 'aria-hidden': 'true' }, ['− R']),
-    col('alarm', 'Weak', 'c = H(G, pk, m)', 'R solved after c', 'verifier ACCEPTS', weakForged),
+    col('alarm', 'Omit R', 'c = H(G, pk, m)', 'R solved after c', 'verifier ACCEPTS', weakForged),
   ])
 }
 
@@ -1220,7 +1220,7 @@ function scopeAndLinks(): HTMLElement {
           'Not production cryptography — a teaching demo. Keys and nonces live only in this page’s memory for the session.',
         ]),
         el('li', {}, [
-          'Not a SNARK or STARK lab, and no Groth16/PlonK circuit build-out. The Schnorr sigma protocol is the minimal complete vehicle for weak Fiat-Shamir, and that scope is deliberate.',
+          'The Schnorr example illustrates how the challenge binds the proof to its statement and commitment.',
         ]),
         el('li', {}, ['Not a zero-knowledge introduction — see the sibling ZK demo for that on-ramp.']),
         el('li', {}, [
@@ -1283,7 +1283,7 @@ function auditPanel(): HTMLElement {
       el('ul', { class: 'checklist' }, [
         el('li', {}, [
           el('strong', {}, ['The prover’s commitment R.']),
-          ' The weak profile in this lab omits R and loses proof soundness against the fixed statement.',
+          ' Omitting R loses proof soundness against the fixed statement in this profile.',
         ]),
         el('li', {}, [
           el('strong', {}, ['The full statement / all public inputs']),
