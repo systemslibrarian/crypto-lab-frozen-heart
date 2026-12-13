@@ -19,7 +19,8 @@ import type { TranscriptFields } from './types'
 const enc = new TextEncoder()
 
 /** Fixed tag that distinguishes this profile in the framed hash input. */
-const DOMAIN = enc.encode('crypto-lab-frozen-heart/schnorr-ristretto255/v1')
+export const TRANSCRIPT_DOMAIN = 'crypto-lab-frozen-heart/schnorr-ristretto255/v1'
+const DOMAIN = enc.encode(TRANSCRIPT_DOMAIN)
 
 /** A length-prefixed field so concatenation is unambiguous (no field-boundary confusion). */
 function field(tag: number, body: Uint8Array): Uint8Array {

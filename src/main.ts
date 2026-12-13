@@ -12,7 +12,7 @@ import {
 } from './schnorr/group'
 import { keygen, commit, respond, prove } from './schnorr/prover'
 import { verify } from './schnorr/verify'
-import { challenge } from './schnorr/fiatshamir'
+import { challenge, TRANSCRIPT_DOMAIN } from './schnorr/fiatshamir'
 import { forgeAgainstTarget, mintUnboundStatement } from './schnorr/forge'
 import { buildLadder, evaluateRung, type RungKey } from './schnorr/ladder'
 import { judge } from './schnorr/verdict'
@@ -508,10 +508,24 @@ function renderTransform(body: HTMLElement, status: HTMLElement, focusControl = 
     if (tState.step >= 3) values.push(['Response s', hexScalar(tState.s)])
     body.append(el('details', { class: 'step-values notation', open: showValues }, [
       el('summary', {}, ['Inspect the full public proof values']),
-      el('dl', {}, values.flatMap(([label, value]) => [
+      el('dl', { class: 'proof-encodings' }, values.flatMap(([label, value]) => [
         el('dt', {}, [label]),
         el('dd', {}, [el('code', {}, [value])]),
       ])),
+      el('dl', { class: 'proof-inputs' }, [
+        ['Statement public key pk', hexPoint(own.statement.pk)],
+        ...(tState.mode === 'noninteractive' ? [
+          ['Domain tag (UTF-8)', TRANSCRIPT_DOMAIN],
+          ['Generator G', hexPoint(G)],
+          ['Message m (UTF-8 bytes, hex)', bytesToHex(TMSG)],
+        ] : []),
+      ].flatMap(([label, value]) => [
+        el('dt', {}, [label]),
+        el('dd', {}, [el('code', {}, [value])]),
+      ])),
+      ...(tState.mode === 'noninteractive' ? [el('p', { class: 'note' }, [
+        'Hash the domain, G, pk, R and m in that order. Prefix each field with its one-byte tag (0 through 4) and its four-byte big-endian byte length. Read the SHA-512 digest as a little-endian integer and reduce it modulo L.',
+      ])] : []),
     ]))
   }
 

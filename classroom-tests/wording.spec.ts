@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
@@ -53,7 +54,7 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await page.setViewportSize({ width: 380, height: 844 })
   await page.route('**/src/schnorr/fiatshamir.ts', route => route.fulfill({
     contentType: 'text/javascript',
-    body: 'export const challenge = () => { window.__challengeCalls = (window.__challengeCalls ?? 0) + 1; return 0n; }; export const challengeWithoutR = challenge;',
+    body: 'export const challenge = () => { window.__challengeCalls = (window.__challengeCalls ?? 0) + 1; return 0n; }; export const challengeWithoutR = challenge; export const TRANSCRIPT_DOMAIN = "crypto-lab-frozen-heart/schnorr-ristretto255/v1";',
   }))
   await mountClassroom(page)
   const panel = page.locator('#sec-transform')
@@ -69,8 +70,9 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await panel.getByRole('button', { name: 'Start: Commit' }).press('Enter')
   const values = panel.locator('.step-values')
   await values.getByText('Inspect the full public proof values', { exact: true }).press('Enter')
-  await expect(values.locator('dt')).toHaveText(['Commitment R'])
-  const commitment = await values.locator('code').innerText()
+  const encodings = values.locator('.proof-encodings')
+  await expect(encodings.locator('dt')).toHaveText(['Commitment R'])
+  const commitment = await encodings.locator('code').innerText()
   expect(commitment).toMatch(/^[\da-f]{64}$/)
   const next = panel.getByRole('button', { name: 'Next: Challenge' })
   await next.focus()
@@ -81,9 +83,9 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await expect(panel.locator('.step-explainer')).toContainText('This lab uses concrete SHA-512')
   await expect(panel.locator('.step-explainer')).toContainText('different inputs can still reduce to the same scalar')
   await expect(values).toHaveJSProperty('open', true)
-  await expect(values.locator('dt')).toHaveText(['Commitment R', 'Challenge c'])
-  await expect(values.locator('code').first()).toHaveText(commitment)
-  await expect(values.locator('code').nth(1)).toHaveText('0'.repeat(64))
+  await expect(encodings.locator('dt')).toHaveText(['Commitment R', 'Challenge c'])
+  await expect(encodings.locator('code').first()).toHaveText(commitment)
+  await expect(encodings.locator('code').nth(1)).toHaveText('0'.repeat(64))
   const signatures = panel.getByText('Wait — isn’t this just a Schnorr signature?', { exact: true })
   await signatures.click()
   await expect(panel.getByText('identifying the person who controls that key takes separate evidence', { exact: false })).toBeVisible()
@@ -95,7 +97,7 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   await page.keyboard.press('Enter')
   expect(await challengeCalls()).toBe(beforeVerify + 1)
   await expect(panel.locator('.step-explainer')).toContainText('verifier recomputes c from the transcript')
-  await expect(values.locator('dt')).toHaveText(['Commitment R', 'Challenge c', 'Response s'])
+  await expect(encodings.locator('dt')).toHaveText(['Commitment R', 'Challenge c', 'Response s'])
   await expect(panel).toContainText('Both sides are byte-for-byte identical')
   const points = await panel.locator('.eq-hex').allTextContents()
   expect(points).toHaveLength(2)
@@ -109,6 +111,38 @@ test('the keyboard stepper verifies the zero challenge and retires old results',
   const scan = await new AxeBuilder({ page }).include('#sec-transform')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(scan.violations).toEqual([])
+})
+
+test('displayed honest transcript independently reproduces the challenge', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await mountClassroom(page)
+  const panel = page.locator('#sec-transform')
+  await panel.getByRole('button', { name: /Non-interactive/ }).press('Enter')
+  await panel.getByRole('button', { name: 'Start: Commit' }).press('Enter')
+  const values = panel.locator('.step-values')
+  await values.locator('summary').press('Enter')
+  await panel.getByRole('button', { name: 'Next: Challenge' }).press('Enter')
+  await expect(values.locator('.proof-inputs dt')).toHaveText([
+    'Statement public key pk', 'Domain tag (UTF-8)', 'Generator G', 'Message m (UTF-8 bytes, hex)',
+  ])
+  const [pk, domain, generator, message] = await values.locator('.proof-inputs code').allTextContents()
+  const [commitment, challenge] = await values.locator('.proof-encodings code').allTextContents()
+  const hash = createHash('sha512')
+  const input = [Buffer.from(domain, 'utf8'), ...[generator, pk, commitment, message].map(hex => Buffer.from(hex, 'hex'))]
+  for (const [tag, value] of input.entries()) {
+    const prefix = Buffer.alloc(5)
+    prefix[0] = tag
+    prefix.writeUInt32BE(value.length, 1)
+    hash.update(prefix).update(value)
+  }
+  const order = 2n ** 252n + 27742317777372353535851937790883648493n
+  const reduced = BigInt(`0x${hash.digest().reverse().toString('hex')}`) % order
+  const shown = BigInt(`0x${Buffer.from(challenge, 'hex').reverse().toString('hex')}`)
+  expect(shown).toBe(reduced)
+  expect(generator).toBe('e2f2ae0a6abc4e71a884a961c500515f58e30b6aa582dd8db6a65945e08d2d76')
+  const { violations } = await new AxeBuilder({ page }).include('#sec-transform')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
 })
 
 test('changing proof mode retires the prior commitment before any new response', async ({ page }) => {
