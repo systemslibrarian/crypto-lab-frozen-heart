@@ -19,6 +19,11 @@ A **Schnorr proof of knowledge** of a discrete logarithm, made non-interactive w
 prover convinces a verifier it knows the secret key `x` behind a public key `pk = [x]G`,
 without revealing `x`.
 
+The interactive example illustrates honest-verifier zero knowledge. The verifier follows
+the protocol and samples a random challenge after receiving the commitment. Under
+that model its view can be simulated without the witness. The stepper checks the
+verification equation for the displayed proof. See [RFC 8235 §6](https://www.rfc-editor.org/rfc/rfc8235.html#section-6).
+
 Fiat-Shamir replaces the verifier's random challenge with a hash of the transcript. In the non-interactive view, the prover computes the commitment and challenge locally, then sends the pair (R, s). The verifier recomputes the challenge and checks the equation.
 In this Schnorr profile the challenge binds the statement and commitment `R`.
 Changing the proof mode or resetting returns the stepper to Ready. The next proof generates a fresh nonce and commitment.

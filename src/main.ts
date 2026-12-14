@@ -210,6 +210,11 @@ function intro(): HTMLElement {
       el('p', { class: 'lead' }, [
         'A proof of knowledge shows that the prover knows a witness. Zero knowledge means that the proof reveals nothing beyond the truth of the statement. In the interactive Schnorr example, the witness is the private scalar behind a public key. The prover commits, the verifier samples a random challenge, and the prover responds.',
       ]),
+      el('p', { class: 'lead', id: 'honest-verifier-scope' }, [
+        'The interactive protocol illustrates honest-verifier zero knowledge. Under that model, the verifier follows the protocol and samples its challenge after receiving the commitment. Its view can be simulated without the witness. The stepper shows whether this run satisfies the verification equation. See ',
+        el('a', { href: 'https://www.rfc-editor.org/rfc/rfc8235.html#section-6' }, ['RFC 8235 §6']),
+        '.',
+      ]),
       el('p', { class: 'lead' }, [
         'The ',
         el('strong', {}, ['Fiat-Shamir transform']),
