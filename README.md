@@ -33,7 +33,8 @@ by the profile. The security argument models the challenge hash as a random orac
 - **The primitives are real.** Point arithmetic and canonical encoding come from
   [`@noble/curves`](https://github.com/paulmillr/noble-curves) — audited "at version 2.3.0,
   in Aug 2026, by [Trail of Bits]" with scope "everything", per the library's own README;
-  this lab pins `^2.4.0`, one release past that audit. The Schnorr
+  this lab declares the `^2.4.0` dependency range. The [lockfile](package-lock.json)
+  selects the exact version used by `npm ci`. The Schnorr
   prover, verifier, Fiat-Shamir challenge, and the forgeries are hand-rolled here so the
   internals are inspectable (`src/schnorr/`).
 - **The forgery is real.** It is a byte-exact algebraic construction — pick the response
