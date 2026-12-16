@@ -54,10 +54,37 @@ try {
       await expect(toggle).toHaveAttribute('aria-pressed', 'true')
       await announce(/^Ready/)
       await expect(section.locator('.eq-verdict')).toHaveCount(0)
-      await section.getByRole('button', { name: 'Start: Commit' }).click()
+      const denyNextRandomDraw = () => page.evaluate(() => {
+        const draw = crypto.getRandomValues.bind(crypto)
+        crypto.getRandomValues = () => {
+          crypto.getRandomValues = draw
+          throw new DOMException('Test: randomness unavailable', 'OperationError')
+        }
+      })
+      const start = section.getByRole('button', { name: 'Start: Commit' })
+      await denyNextRandomDraw()
+      await start.press('Enter')
+      await announce(/Could not complete this step/)
+      await expect(section.getByRole('status').filter({ hasText: 'Could not complete this step' })).not.toHaveClass(/sr-only/)
+      await expect(start).toBeFocused()
+      await expect(section.locator('.step-values')).toHaveCount(0)
+      await expect(section.locator('.eq-verdict')).toHaveCount(0)
+      await start.press('Enter')
       await announce(/Step 1 · Prover commits/)
       const next = section.getByRole('button', { name: 'Next: Challenge' })
       await expect(next).toBeFocused()
+      if (mode.startsWith('Interactive')) {
+        const publicValues = section.locator('.proof-encodings')
+        const commitment = await publicValues.locator('code').textContent()
+        await denyNextRandomDraw()
+        await next.press('Enter')
+        await announce(/Could not complete this step/)
+        await expect(section.getByRole('status').filter({ hasText: 'Could not complete this step' })).not.toHaveClass(/sr-only/)
+        await expect(next).toBeFocused()
+        await expect(publicValues.locator('dt')).toHaveText(['Commitment R'])
+        await expect(publicValues.locator('code')).toHaveText(commitment)
+        await expect(section.locator('.eq-verdict')).toHaveCount(0)
+      }
       await next.press('Enter')
       await announce(challenge)
       await section.getByRole('button', { name: 'Next: Respond' }).click()

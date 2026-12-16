@@ -53,7 +53,8 @@ by the profile. The security argument models the challenge hash as a random orac
    earlier commitment and statement in this profile. The public-value disclosure shows the
    full encodings as they become available and clears them when the proof is reset.
    It includes the statement public key and, in Fiat-Shamir mode, the fixed domain,
-   generator, and message bytes needed to reproduce the challenge.
+   generator, and message bytes needed to reproduce the challenge. If a step cannot run,
+   the stepper explains how to retry or reset and keeps the last completed step visible.
 2. **What is "the transcript"?** — toggle which of `{G, pk, R, m}` the challenge hash
    covers; the formula `c = H(...)` lists the selected fields. Every policy also hashes the fixed domain tag first. Each transcript field is tagged and length-prefixed.
 3. **Break it yourself** — forge a proof for a target public key **whose secret you do not

@@ -553,7 +553,13 @@ function renderTransform(body: HTMLElement, status: HTMLElement, focusControl = 
   const next = el('button', { type: 'button', class: 'primary' }, [nextLabel()])
   next.disabled = tState.step >= 4
   next.addEventListener('click', () => {
-    advanceTransform()
+    try {
+      advanceTransform()
+    } catch {
+      status.classList.remove('sr-only')
+      status.textContent = 'Could not complete this step. Try the same step again or reset the proof.'
+      return
+    }
     renderTransform(body, status, true)
   })
   const reset = el('button', { type: 'button' }, ['Reset'])
@@ -563,6 +569,7 @@ function renderTransform(body: HTMLElement, status: HTMLElement, focusControl = 
   })
   body.append(el('div', { class: 'btn-row', style: 'margin-top:0.9rem' }, [next, reset]))
   if (focusControl) (next.disabled ? reset : next).focus()
+  status.classList.add('sr-only')
   status.textContent = announcement
 }
 
