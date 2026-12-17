@@ -477,10 +477,16 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   }
   await expect(page.locator('.eqcompare')).toBeVisible()
 
-  // Switching mode mid-run clamps the step back to 1 — a real transition.
+  // Switching mode mid-run retires the proof (79ce71f): the nonce, commitment,
+  // challenge and response are discarded and the stepper returns to Ready, so
+  // no response can ever be computed against a commitment from the other mode.
   await modeButtons.nth(0).click()
-  await expect(page.locator('.step-explainer-title')).toContainText('Step 1')
-  await s('mode switched mid-run, step clamped')
+  await expect(modeButtons.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.step-explainer-title')).toHaveText('Ready')
+  await expect(page.locator('#sec-transform .flow-val')).toHaveCount(0)
+  await expect(page.locator('.eqcompare')).toHaveCount(0)
+  await expect(next).toHaveText('Start: Commit')
+  await s('mode switched mid-run, proof retired')
 
   // --- Every disclosure. All seven ship closed, and every mode/step click above
   // called `renderApp()`, which rebuilds the document and closes them again — so
@@ -546,16 +552,20 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await s('very long message, forgery attempt')
   await msg.fill('login as alice@bank — session 4f9c')
 
-  // --- "Copy link to this state". In a headless context the clipboard write is
-  // rejected, so this exercises the FAILURE label — the branch a happy-path
-  // drive never reaches.
-  // The label reverts on a 1.6s timer, so asserting the branch ran and THEN
-  // scanning the settled state keeps the scan off a page that is still changing.
-  const copy = page.locator('button.ghost')
+  // --- "Copy link to this state". Since 4af290e the button keeps its label and
+  // the outcome is announced in the status line beneath the button row, which
+  // stays until the state is edited. Wait for the settled outcome (not the
+  // transient "Copy in progress.") so the scan sees the rendered result; in a
+  // headless context that is normally the clipboard-unavailable fallback.
+  const copy = page.locator('#sec-break button.ghost')
+  const copyStatus = page.locator('#sec-break .btn-row + p[role=status]')
   await copy.click()
-  await expect(copy).toHaveText(/Copied ✓|Copy failed/)
+  await expect(copyStatus).toHaveText(
+    /^(Copied the current settings and message\.|Clipboard copy unavailable\. Copy the address from your browser\.)$/,
+  )
   await expect(copy).toHaveText('Copy link to this state')
-  await s('copy-link button after its post-click label reverted')
+  await expect(copy).not.toHaveAttribute('aria-disabled', 'true')
+  await s('copy-link outcome announced')
 
   // --- The two ladder demonstrations -----------------------------------------
   await page.locator('button', { hasText: 'See the replay' }).click()
