@@ -1000,17 +1000,17 @@ function indicatorPair(
 
 /**
  * The crux, visualised: the temporal order of operations, which reorders the instant you
- * drop R from the hash. With R hashed, R is frozen before c exists. Without it, R is
- * computed last — so the prover, not the hash, decides the outcome.
+ * drop R from the hash. This strip describes only the commitment’s relationship
+ * to the challenge.
  */
 function orderingStrip(rIncluded: boolean): HTMLElement {
   const steps = rIncluded
     ? ['commit R', 'c = H(…R…)', 'respond s']
     : ['c = H(…)', 'pick s', 'solve R = [s]G − [c]pk']
   const caption = rIncluded
-    ? 'R is frozen before the challenge exists — the prover cannot change it afterward.'
-    : 'R is computed last, after c and s are chosen — the prover, not the hash, controls the outcome.'
-  const cls = rIncluded ? 'good' : 'alarm'
+    ? 'The hash uses the commitment R to derive c. This strip shows commitment binding.'
+    : 'The hash still determines c. Because the hash omits R, the challenge can be computed before the commitment is fixed.'
+  const alertClass = rIncluded ? '' : ' alarm'
   const stepEls: (Node | string)[] = []
   steps.forEach((label, i) => {
     const last = i === steps.length - 1
@@ -1021,10 +1021,10 @@ function orderingStrip(rIncluded: boolean): HTMLElement {
     stepEls.push(pill)
     if (!last) stepEls.push(el('span', { class: 'ord-sep', 'aria-hidden': 'true' }, ['→']))
   })
-  return el('div', { class: `ordering ${cls}`, role: 'group', 'aria-label': 'Order of operations' }, [
+  return el('div', { class: `ordering${alertClass}`, role: 'group', 'aria-label': 'Order of operations' }, [
     el('div', { class: 'ordering-head' }, [
       el('span', { class: 'ordering-label' }, ['Who moves last?']),
-      el('span', { class: `ordering-tag ${cls}` }, [rIncluded ? 'sound' : 'forgeable']),
+      el('span', { class: `ordering-tag${alertClass}` }, [rIncluded ? 'R included' : 'forgeable']),
     ]),
     el('div', { class: 'ordering-steps' }, stepEls),
     el('p', { class: 'ordering-caption' }, [caption]),

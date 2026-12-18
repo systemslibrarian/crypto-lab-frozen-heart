@@ -27,6 +27,13 @@ async function mountClassroom(page: import('@playwright/test').Page) {
 test('the published explanations distinguish statement evidence from context', async ({ page }) => {
   await mountClassroom(page)
   await expect(page.locator('.cl-hero-sub')).toHaveText('Fiat-Shamir transcript binding in Schnorr proofs')
+  const ordering = page.getByRole('group', { name: 'Order of operations' })
+  await page.getByRole('button', { name: /Drop pk/ }).press('Enter')
+  await expect(ordering.locator('.ordering-tag')).toHaveText('R included')
+  await expect(ordering).toContainText('This strip shows commitment binding.')
+  await expect(ordering).not.toHaveClass(/\bgood\b/)
+  await page.getByRole('button', { name: /Drop R/ }).press('Enter')
+  await expect(ordering).toContainText('The hash still determines c.')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /different effects of omitting the commitment or the statement/)
   await expect(page.locator('.cl-hero-why')).toContainText('The omitted inputs differed by construction.')
   await expect(page.getByText('A proof of knowledge shows that the prover knows a witness.', { exact: false })).toBeVisible()

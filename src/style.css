@@ -860,10 +860,6 @@ details[open] summary {
   padding: 0.8rem 1rem;
   margin-top: 0.9rem;
 }
-.ordering.good {
-  border-color: color-mix(in oklab, var(--safe-fill) 55%, var(--border));
-  background: color-mix(in oklab, var(--safe-fill) 8%, var(--panel));
-}
 .ordering.alarm {
   border-color: var(--alarm-fill);
   background: color-mix(in oklab, var(--alarm-fill) 10%, var(--panel));
@@ -885,10 +881,6 @@ details[open] summary {
   text-transform: uppercase;
   border-radius: 999px;
   padding: 0.15rem 0.55rem;
-}
-.ordering-tag.good {
-  background-color: var(--safe-fill);
-  color: var(--safe-ink);
 }
 .ordering-tag.alarm {
   background-color: var(--alarm-fill);

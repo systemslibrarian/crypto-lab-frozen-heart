@@ -96,7 +96,7 @@ export function evaluateRung(key: RungKey, target: Statement, message: Uint8Arra
       dropped: 'commitment R',
       formula: 'c = H(G, pk, m)',
       commentary:
-        'The challenge is fixed before R exists, so the prover rather than the hash chooses it. This is the Frozen Heart pattern.',
+        'The hash determines the challenge without using R. This omission breaks commitment binding in this example.',
     },
     dropG: {
       fields: without({ g: false }),
