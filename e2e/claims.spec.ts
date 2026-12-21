@@ -172,7 +172,7 @@ for (const { label, formula } of HOLDING_PRESETS) {
     )
     // No derivation panel — there was no technique to show.
     await expect(page.locator('.algebra')).toHaveCount(0)
-    await expect(page.locator('.ordering-tag')).toHaveText('sound')
+    await expect(page.locator('.ordering-tag')).toHaveText('R included')
   })
 }
 

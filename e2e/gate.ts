@@ -158,7 +158,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // Shipped defaults, asserted rather than assumed.
   await expect(page.locator('#fs-formula')).toHaveText('c = H(G, pk, R, m)')
-  await expect(page.locator('.ordering-tag')).toHaveText('sound')
+  await expect(page.locator('.ordering-tag')).toHaveText('R included')
   await expect(page.locator('.step-explainer-title')).toHaveText('Ready')
   await expect(page.locator('.btn-row[aria-label="Protocol mode"] button').first()).toHaveAttribute(
     'aria-pressed',
