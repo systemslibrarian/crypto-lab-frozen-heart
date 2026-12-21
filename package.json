@@ -3,15 +3,17 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Weak Fiat-Shamir and transcript binding in non-interactive zero-knowledge proofs — a teaching demo.",
+  "description": "Weak Fiat-Shamir and transcript binding in non-interactive zero-knowledge proofs \u2014 a teaching demo.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run reading:check && tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:a11y": "playwright test e2e/a11y.spec.ts"
+    "test:a11y": "playwright test e2e/a11y.spec.ts",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

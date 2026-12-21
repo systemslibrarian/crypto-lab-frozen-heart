@@ -1,0 +1,26 @@
+[
+  {
+    "doi": "10.17487/RFC8235",
+    "citation": "F. Hao (editor). Schnorr Non-interactive Zero-Knowledge Proof. RFC 8235, 2017.",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "Schnorr proof construction",
+    "note": "The published Schnorr non-interactive proof specification; an Informational RFC."
+  },
+  {
+    "label": "ristretto255 component",
+    "citation": "H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023.",
+    "doi": "10.17487/RFC9496",
+    "catalogId": "CL18998",
+    "checkedUtc": "2026-12-21",
+    "note": "The prime-order group encoding specification for the curve-group component."
+  },
+  {
+    "label": "SHA-2 component",
+    "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
+    "doi": "10.6028/NIST.FIPS.180-4",
+    "catalogId": "CL18621",
+    "checkedUtc": "2026-12-21",
+    "note": "The defining SHA-256 and SHA-512 function specification for the hash component."
+  }
+]

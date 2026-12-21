@@ -1,0 +1,65 @@
+{
+  "checkedUtc": "2026-12-21T15:00:11.558668+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.17487/RFC8235",
+      "crossrefDoi": "10.17487/rfc8235",
+      "title": "Schnorr Non-interactive Zero-Knowledge Proof",
+      "crossrefTitle": [
+        "Schnorr Non-interactive Zero-Knowledge Proof"
+      ],
+      "authors": [],
+      "editors": [
+        "F. Hao"
+      ],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "venue": "RFC 8235",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc8235",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8235",
+      "catalogId": null,
+      "catalogRowAtCheck": null,
+      "citation": "F. Hao (editor). Schnorr Non-interactive Zero-Knowledge Proof. RFC 8235, 2017.",
+      "catalogSearchNote": "No matching row returned by DOI and defining-title searches over both bounded halves of the catalog. Publisher metadata verified; catalog identity remains unresolved.",
+      "editionNote": "F. Hao is the sole editor in both the RFC header and Crossref; the visible citation retains the editor role."
+    },
+    {
+      "catalogId": "CL18998",
+      "catalogRowAtCheck": 44031,
+      "doi": "10.17487/RFC9496",
+      "crossrefDoi": "10.17487/rfc9496",
+      "title": "The ristretto255 and decaf448 Groups",
+      "authors": [
+        "H. de Valence",
+        "J. Grigg",
+        "M. Hamburg",
+        "I. Lovecruft",
+        "G. Tankersley",
+        "F. Valsorda"
+      ],
+      "year": 2023,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc9496",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9496"
+    },
+    {
+      "catalogId": "CL18621",
+      "catalogRowAtCheck": 43654,
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "crossrefDoi": "10.6028/nist.fips.180-4",
+      "title": "Secure hash standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": "2015",
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
+      "note": null
+    }
+  ]
+}
