@@ -143,7 +143,11 @@ async function expectNotBlank(page: Page, label: string): Promise<void> {
  */
 export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme)
+  // The Challenge runs Python in a sandboxed frame without storage. The theme belongs to the page.
+  await page.addInitScript((t) => {
+    if (window.top !== window) return
+    localStorage.setItem('theme', t)
+  }, theme)
   await page.goto('.')
   expect(
     await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -607,4 +611,23 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // so this final scan covers the same surface as the rest of the drive.
   for (let i = 0; i < detailCount; i++) await openDetails(details.nth(i))
   await s('transform stepper exhausted — Next disabled')
+}
+
+/**
+ * The Challenge after the exhibits: every folded part open, once with a finished batch and once
+ * with a run that stopped on an error. The worked solution prints nothing, so no output box is
+ * drawn. This is its own test, so the page's own drive keeps its time budget.
+ */
+export async function driveChallenge(page: Page, theme: string): Promise<void> {
+  const s = (label: string): Promise<void> => scan(page, `${theme} / ${label}`)
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click()
+  await page.locator('#student-load-worked').click()
+  await page.locator('#student-run').click()
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 })
+  await expect(page.locator('#student-wins')).toHaveText('10')
+  await s('Challenge result')
+  await page.locator('#student-code').fill('def forge(oracle) -> dict:\n    raise RuntimeError("stopped on purpose")\n')
+  await page.locator('#student-run').click()
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 })
+  await s('Challenge error')
 }

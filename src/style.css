@@ -1301,3 +1301,73 @@ details[open] summary {
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+/* The callout link and the two badges are drawn with --accent. This lab's --accent is a fill
+   colour; --accent-text is the same hue made light enough for text on the dark page. */
+.challenge-callout,
+#challenge {
+  --accent: var(--accent-text);
+}
+.challenge-callout {
+  background-color: var(--panel);
+}
+.challenge-callout a {
+  font-weight: 700;
+}
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: #be123c;
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--code-bg);
+  --student-bg-raised: var(--panel-2);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-2);
+  --student-surface-3: #262e3d;
+  --student-border: var(--border);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-muted);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--panel-2);
+  --student-ok: var(--safe-text);
+  --student-ok-bg: #10251f;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn-text);
+  --student-warning-bg: #2a2110;
+  --student-alarm: var(--alarm-text);
+  --student-alarm-bg: #2a1518;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --student-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+  /* The same content width as the exhibits in #app. */
+  width: min(68rem, calc(100% - 2 * clamp(0.9rem, 4vw, 2rem)));
+  margin: 0 auto 2.2rem;
+  padding: clamp(0.9rem, 3vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  /* Clears the sticky Crypto Lab bar when a link scrolls the panel into view. */
+  scroll-margin-top: 4.5rem;
+}
+#challenge .action-btn.primary:hover {
+  background-color: #9f1239;
+}
+/* The page draws every <details> as a box and every <code> as a chip. Inside the panel the shared
+   look applies instead. */
+#challenge details.guard-rails {
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+#challenge details[open] summary {
+  margin-bottom: 0;
+}
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }

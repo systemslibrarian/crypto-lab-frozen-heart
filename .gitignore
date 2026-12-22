@@ -13,3 +13,4 @@ public-*-results.json
 public-test-membership.json
 public-browser-artifacts
 public-verification-error.json
+__pycache__/

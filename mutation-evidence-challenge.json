@@ -1,0 +1,310 @@
+{
+  "recordedAt": "2026-12-22T22:47:28.189Z",
+  "testFile": "src/challenge/forge-alice.test.ts",
+  "sourceSha256": "16125b8259c12321bd05623e943021b82477141b7d28edf93b403e498240b0ec",
+  "baselineArtifactSha256": "74a759c2be7bc2354f43799f653527e3c9abe8dde87a45ff8f7c508636de8bc5",
+  "restoredArtifactSha256": "74a759c2be7bc2354f43799f653527e3c9abe8dde87a45ff8f7c508636de8bc5",
+  "mutations": [
+    {
+      "name": "the chosen rung always accepts",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "dc932cd17a42c547042d1b441429257063165e8a1670be3abd65b03cc73fa56d",
+      "failedTest": "needs the chosen rung to accept and the fully bound verifier to refuse, each on its own"
+    },
+    {
+      "name": "the fully bound verifier is ignored",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "0269449ebd5ecdce9e1da48c15d09918c21aa7ea39f38ca18663c80b49a96523",
+      "failedTest": "needs the chosen rung to accept and the fully bound verifier to refuse, each on its own"
+    },
+    {
+      "name": "the rung verdict is dropped from the win",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "9e0e26d26400dd02945677ec0321a46347699845333b2587a107865b42caf804",
+      "failedTest": "needs the chosen rung to accept and the fully bound verifier to refuse, each on its own"
+    },
+    {
+      "name": "the fully bound refusal is dropped from the win",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "7069be431521290fcf321e553f0e3a809c838134d5221596f9fbe6fe7f0cd545",
+      "failedTest": "needs the chosen rung to accept and the fully bound verifier to refuse, each on its own"
+    },
+    {
+      "name": "the verifiers see s modulo L, so s = L passes as 0",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "cf29d0202d61f9f24346cd54e9345466ec952283d64e7cdd18f34586bfbf58b4",
+      "failedTest": "needs the chosen rung to accept and the fully bound verifier to refuse, each on its own"
+    },
+    {
+      "name": "the chosen rung is judged with every field bound",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "25541b1559682713f209547b02690095bd706172186777baf1118df51a12e960",
+      "failedTest": "judges the fixture proofs as the libsodium verdicts require"
+    },
+    {
+      "name": "the fully bound verifier leaves R out too",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "d317c65a15496b450937ffc4cf78d997151b6606f4407dcc0cfa6328d7df97fc",
+      "failedTest": "judges the fixture proofs as the libsodium verdicts require"
+    },
+    {
+      "name": "the proof is checked against the generator, not Alice",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "b56a2f8fb7b38db3cf5d514de5832252e9bc72721d4ba1de908ac3bbbd417e2a",
+      "failedTest": "judges the fixture proofs as the libsodium verdicts require"
+    },
+    {
+      "name": "omitting R leaves m out instead",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "b77b991ac05232e7c72d2e009af7f3f6bdf7b16b7f22f88173378f3fbc93d391",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "a rung leaves nothing out",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "e135e919cbe060be8146ef5faed4ebd0d8232e9bd47de79ef3d84f69d8a855ac",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "the verifier hashes only the message prefix",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "f9a6173810ef5333617fec8fce0bf36f0dd13460ed988aa50b5cb12729cc045b",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "every game has the same key",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "0f9eb7b8b1ea900fd621f81ad638f8d2d6816ae5b162038ee7cd7e975dcadc53",
+      "failedTest": "makes a new key for Alice and a new message for every game"
+    },
+    {
+      "name": "every game has the same message",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "1fdb8248c668b64d4c6b6c390da57092fcc95201075a9ac4f6d4b19b79b75bb8",
+      "failedTest": "makes a new key for Alice and a new message for every game"
+    },
+    {
+      "name": "the message tag is not random",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "bb8b27ff81af1156654440b3f9c7787897933e2fc5832c61449174a75d66af4b",
+      "failedTest": "makes a new key for Alice and a new message for every game"
+    },
+    {
+      "name": "info() names the generator as Alice’s key",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "255bef4daeeef175e8f06d5f947f5f2d7a848428ca7337c521c52e4d4625e4b6",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "info() withholds the message",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "c9d4564e964e1a08a07bd5fda1dbb73831f76c9622fb9ff15703ddacfe15f1eb",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "info() gives a wrong generator",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "30dacace79ee617b2e9962647a931c54d528297120bf258b3c5445922f474118",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "info() gives a wrong group order",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "ed3c1f687002632c4ba0d3d88bebbddbf490c5d0da67be041fd9964661906de2",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "info() lists three fields",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "72d2ada0fc95a690ad0d3d47ca6d6e7d6b651877d132e77dd423f9088edf8464",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "the message starts differently",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "0edfa97b6d82cbfbf27da54709e4c2091da5ba83efa3a0eb7bd2904c9103e2fc",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "d477f84619c3bd799c147232cc6aaf77ff3607f0866e5803430d72ef2676979c",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "longer numbers than the page says",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "16c2a358330d5d25dde4fe27c8f7dc8ff7fa0107d1b3c125e6b56fcbaecdd760",
+      "failedTest": "pins the free calls, the number format, the field names and what info() discloses"
+    },
+    {
+      "name": "challenge() hashes every field",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "4525984479c9be2c36664b67c6b7eae96f2e706ccedccd9b57b3ee8b68ad02b3",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "challenge() ignores the R it is given",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "0ba59fe0608ee7b5d2cdbd9b0b6c67480bcc58dca05ad4acd535ee0990e8ddfe",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "mul_g() multiplies Alice’s key",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "bf62d40c21e6ae645da8d5bb7f4f23435722738dde036128dcfb356bf6bf7b6e",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "mul() multiplies G instead of P",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "76d4f790104aa8b16c8e48b2620037cb29487c2f591c5376320b0ab545c42396",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "add() subtracts",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "f7d02176b0d3bb11fd9a12d0b2ef02ae997245db0af348a1cd0884c00018cd9d",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "sub() adds",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "68bef7fb187f5160551e1c393d11683b433e43d4dd79e17c33c656c6eb215098",
+      "failedTest": "reproduces the libsodium and hashlib values with the lab’s own functions"
+    },
+    {
+      "name": "the free-call limit is not enforced",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "0a60fc6f291bd5e1b9e06f0b002eafb54a2cb03024a40d1a149b0c121a5a3c2f",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a number may be longer than the limit",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "863b28b4d2e357f4706d75e03c0f65b770e2fbcac2fd29ad3f17ad86290b6267",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a number may carry a sign or spaces",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "8f9464f0fe0228c782551e2aac5b47b821cd9c3f55cd57751d3778baee502092",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a helper accepts k = L",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "6e9cd8cda81d4822071a56275f2eeeb172e9c9f6f93c89c211dc0ad7cd6170ee",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a number may arrive as a plain integer",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "3d9a65aa23dec35a95cacd2eee2fe05c1816369b41a258193398bdb5e80d077a",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a point may be longer than 32 bytes",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "58df69915ea61eb20ff90aec4329e668eeafaa04fecb81429cc4f85a35860a3b",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a point may be a list of numbers",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "fd229d5a6d69c4c630d72d63aad80dd3ecf75128ef78319408358bd51dd3f21f",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "an invalid encoding is read as G",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "a3f725ae703eff23ed209428459c3f993b05f3befef51a8ab7c1a60d8cc3d4f7",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "any text names a field",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "5ba45fdad842ac6c4e1a1b328cf4cd4ecec2fd06a76b13d138fdde64b79df888",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a field name may carry spaces",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "ac6837c2cf4ce42da7c8b405a9819366dc6586256a4e79226e32b416a7b81f4b",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the answer may carry an extra key",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "da7a66f9464bb2c4a38ebf4fd4116908d3ea626ef99b9ea9414218b932e6581b",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the answer may use other key names",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "483e92f13355377e283d8c05adce9f6f22f72a130b931f6d7a469ee02ba918fc",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "s at or above L is an error instead of the verifier’s refusal",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "8c7527dfe03cdf93a16d4448a7d5bd584d29a2777883a2dc15c5bf5da0161d1b",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "5c153c4f248f8f88892a83491a82589d95620c11399fccf8005988c0ab79283d",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a two-argument helper accepts three",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "f85e5bcaaaece668e4608f266a9787796dd69d0af82d92e65eb3c72cbfb2e6ff",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "mul_g() accepts a list",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "481fad0434a0cb15f78c8e94261d1b71aaff45b77bdf058feb258e33c405f59d",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the R and not-R explanations are swapped",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "4f206522fedbcc351ea75cc549b0fe15541c2a52746c68891ba04225b2a41300",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the range refusal is not named",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "9ce5e7900a7748a9252df33cdf6432e494222d18b27f08867180f87e202f8684",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a proof that both accept is called a refusal",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "5f7aa8fe5fcf55e339feb22fe43e0c0edfa1244ba59638912f0be477f9b8833d",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record shows the rung’s challenge as the bound one",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "ae718e237768339a107c3d535146eb1d7f8f0c2bb84a9548d9805b921352083e",
+      "failedTest": "records both verdicts and the chosen field with the result"
+    },
+    {
+      "name": "the record drops the verifier’s reason",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "08874c179b785ebf249d09511d6bce63a722cd57a678a4154ee97801c534bed7",
+      "failedTest": "records both verdicts and the chosen field with the result"
+    },
+    {
+      "name": "the record shows another R",
+      "file": "src/challenge/forge-alice.ts",
+      "artifactSha256": "e5c0fcdc17fec9cfa8beb54981f6da9b3ae1fccd0a07d94bf9b2b2d089afd77e",
+      "failedTest": "records both verdicts and the chosen field with the result"
+    }
+  ],
+  "allKilled": true
+}

@@ -1,0 +1,186 @@
+/**
+ * One deliberate mistake per entry, in the code that decides who wins the Challenge.
+ * check-challenge-mutations.mjs applies them one at a time and requires the named test to fail.
+ */
+export const sourceFile = 'src/challenge/forge-alice.ts';
+export const testFile = 'src/challenge/forge-alice.test.ts';
+
+const contract = 'pins the free calls, the number format, the field names and what info() discloses';
+const fixture = 'reproduces the libsodium and hashlib values with the lab’s own functions';
+const judged = 'judges the fixture proofs as the libsodium verdicts require';
+const fresh = 'is won by solving for R at the drop-R rung in fresh games, and never one rung higher';
+const newGame = 'makes a new key for Alice and a new message for every game';
+const conditions = 'needs the chosen rung to accept and the fully bound verifier to refuse, each on its own';
+const words = 'names the first thing that went wrong in plain words';
+const errors = 'stops the game on a wrong return type, a wrong argument or too many calls';
+const record = 'records both verdicts and the chosen field with the result';
+
+export const mutations = [
+  // The two win conditions, each removed or loosened on its own.
+  { name: 'the chosen rung always accepts', owner: conditions,
+    before: 'const rungAccepts = rung.equationHolds',
+    after: 'const rungAccepts = true' },
+  { name: 'the fully bound verifier is ignored', owner: conditions,
+    before: 'const boundRejects = !bound.equationHolds',
+    after: 'const boundRejects = true' },
+  { name: 'the rung verdict is dropped from the win', owner: conditions,
+    before: 'won: rungAccepts && boundRejects,',
+    after: 'won: boundRejects,' },
+  { name: 'the fully bound refusal is dropped from the win', owner: conditions,
+    before: 'won: rungAccepts && boundRejects,',
+    after: 'won: rungAccepts,' },
+  { name: 'the verifiers see s modulo L, so s = L passes as 0', owner: conditions,
+    before: 'const proof = { R: answer.R, s: answer.s }',
+    after: 'const proof = { R: answer.R, s: answer.s % L }' },
+
+  // Which verifier judges, and with which values.
+  { name: 'the chosen rung is judged with every field bound', owner: judged,
+    before: 'fieldsOmitting(answer.omit))',
+    after: 'boundFields)' },
+  { name: 'the fully bound verifier leaves R out too', owner: judged,
+    before: 'boundFields: TranscriptFields = STRONG_FIELDS,',
+    after: 'boundFields: TranscriptFields = { ...STRONG_FIELDS, R: false },' },
+  { name: 'the proof is checked against the generator, not Alice', owner: judged,
+    before: 'const statement = { pk: setting.pk }',
+    after: 'const statement = { pk: G }' },
+  { name: 'omitting R leaves m out instead', owner: fixture,
+    before: "{ G: 'g', pk: 'pk', R: 'R', m: 'message' }",
+    after: "{ G: 'g', pk: 'pk', R: 'message', m: 'R' }" },
+  { name: 'a rung leaves nothing out', owner: fixture,
+    before: 'return { ...STRONG_FIELDS, [FIELD_KEYS[omit]]: false }',
+    after: 'return { ...STRONG_FIELDS }' },
+  { name: 'the verifier hashes only the message prefix', owner: fixture,
+    before: 'messageBytes: new TextEncoder().encode(message)',
+    after: 'messageBytes: new TextEncoder().encode(MESSAGE_PREFIX)' },
+
+  // What each game draws fresh.
+  { name: 'every game has the same key', owner: newGame,
+    before: 'const pk = options.pk ?? keygen().statement.pk',
+    after: 'const pk = options.pk ?? G' },
+  { name: 'every game has the same message', owner: newGame,
+    before: 'const message = options.message ?? sessionMessage()',
+    after: "const message = options.message ?? MESSAGE_PREFIX + '00000000'" },
+  { name: 'the message tag is not random', owner: newGame,
+    before: 'globalThis.crypto.getRandomValues(new Uint8Array(4))',
+    after: 'new Uint8Array(4)' },
+
+  // What info() discloses and the published constants.
+  { name: 'info() names the generator as Alice’s key', owner: contract,
+    before: 'pk: encodePoint(setting.pk),\n    message',
+    after: 'pk: encodePoint(G),\n    message' },
+  { name: 'info() withholds the message', owner: contract,
+    before: 'message: setting.message,\n    G: encodePoint(G),',
+    after: "message: '',\n    G: encodePoint(G)," },
+  { name: 'info() gives a wrong generator', owner: contract,
+    before: 'G: encodePoint(G),',
+    after: 'G: encodePoint(setting.pk),' },
+  { name: 'info() gives a wrong group order', owner: contract,
+    before: 'L: L.toString(),',
+    after: 'L: (L - 1n).toString(),' },
+  { name: 'info() lists three fields', owner: contract,
+    before: 'fields: [...FIELD_NAMES],',
+    after: "fields: ['G', 'pk', 'm']," },
+  { name: 'the message starts differently', owner: contract,
+    before: "export const MESSAGE_PREFIX = 'login as alice - session '",
+    after: "export const MESSAGE_PREFIX = 'login as alice — session '" },
+  { name: 'more free calls than the page says', owner: contract,
+    before: 'export const FREE_LIMIT = 64',
+    after: 'export const FREE_LIMIT = 65' },
+  { name: 'longer numbers than the page says', owner: contract,
+    before: 'export const MAX_DIGITS = 80',
+    after: 'export const MAX_DIGITS = 81' },
+
+  // The free helpers are the lab's functions on the right values.
+  { name: 'challenge() hashes every field', owner: fixture,
+    before: 'challenge(setting.pk, R, setting.messageBytes, fieldsOmitting(omit))',
+    after: 'challenge(setting.pk, R, setting.messageBytes, STRONG_FIELDS)' },
+  { name: 'challenge() ignores the R it is given', owner: fixture,
+    before: "const R = readPoint(point, 'oracle.challenge: R').point",
+    after: "const R = (readPoint(point, 'oracle.challenge: R'), G)" },
+  { name: 'mul_g() multiplies Alice’s key', owner: fixture,
+    before: "encodePoint(mulG(readScalar(argument, 'oracle.mul_g: k')))",
+    after: "encodePoint(mul(readScalar(argument, 'oracle.mul_g: k'), setting.pk))" },
+  { name: 'mul() multiplies G instead of P', owner: fixture,
+    before: "mul(scalar, readPoint(P, 'oracle.mul: P').point)",
+    after: "mul(scalar, (readPoint(P, 'oracle.mul: P'), G))" },
+  { name: 'add() subtracts', owner: fixture,
+    before: "encodePoint(add(readPoint(P, 'oracle.add: P').point",
+    after: "encodePoint(sub(readPoint(P, 'oracle.add: P').point" },
+  { name: 'sub() adds', owner: fixture,
+    before: "encodePoint(sub(readPoint(P, 'oracle.sub: P').point",
+    after: "encodePoint(add(readPoint(P, 'oracle.sub: P').point" },
+
+  // Limits and the call budget.
+  { name: 'the free-call limit is not enforced', owner: errors,
+    before: 'publicLimit: FREE_LIMIT,',
+    after: 'publicLimit: FREE_LIMIT + 1,' },
+  { name: 'a number may be longer than the limit', owner: errors,
+    before: 'raw.length === 0 || raw.length > MAX_DIGITS || !DIGITS.test(raw)',
+    after: 'raw.length === 0 || !DIGITS.test(raw)' },
+  { name: 'a number may carry a sign or spaces', owner: errors,
+    before: 'const DIGITS = /^[0-9]+$/',
+    after: 'const DIGITS = /^[-+ 0-9]+$/' },
+  { name: 'a helper accepts k = L', owner: errors,
+    before: 'if (value >= L) throw',
+    after: 'if (value > L) throw' },
+  { name: 'a number may arrive as a plain integer', owner: errors,
+    before: "if (typeof raw !== 'string') {",
+    after: "if (typeof raw !== 'string' && typeof raw !== 'number') {" },
+
+  // Parsing rules for points, fields and the answer.
+  { name: 'a point may be longer than 32 bytes', owner: errors,
+    before: 'raw.length !== 32',
+    after: 'raw.length < 32' },
+  { name: 'a point may be a list of numbers', owner: errors,
+    before: 'if (!(raw instanceof Uint8Array) ||',
+    after: 'if (!(raw instanceof Uint8Array || Array.isArray(raw)) ||' },
+  { name: 'an invalid encoding is read as G', owner: errors,
+    before: 'return { point: decodePoint(bytes), bytes }',
+    after: 'return { point: G, bytes }' },
+  { name: 'any text names a field', owner: errors,
+    before: "if (typeof raw === 'string' && (FIELD_NAMES as readonly string[]).includes(raw)) return raw as FieldName",
+    after: "if (typeof raw === 'string') return raw as FieldName" },
+  { name: 'a field name may carry spaces', owner: errors,
+    before: '(FIELD_NAMES as readonly string[]).includes(raw)) return raw as FieldName',
+    after: '(FIELD_NAMES as readonly string[]).includes(raw.trim())) return raw.trim() as FieldName' },
+  { name: 'the answer may carry an extra key', owner: errors,
+    before: 'if (keys.length !== ANSWER_KEYS.length || !ANSWER_KEYS',
+    after: 'if (!ANSWER_KEYS' },
+  { name: 'the answer may use other key names', owner: errors,
+    before: '!ANSWER_KEYS.every((key) => keys.includes(key))',
+    after: 'false' },
+  { name: 's at or above L is an error instead of the verifier’s refusal', owner: errors,
+    before: "const s = readNumber(record.s, 's')",
+    after: "const s = readScalar(record.s, 's')" },
+  { name: 'info() accepts an argument', owner: errors,
+    before: 'if (!empty) throw',
+    after: 'if (false && !empty) throw' },
+  { name: 'a two-argument helper accepts three', owner: errors,
+    before: 'raw.length !== 2',
+    after: 'raw.length < 2' },
+  { name: 'mul_g() accepts a list', owner: errors,
+    before: 'if (Array.isArray(argument)) throw',
+    after: 'if (false) throw' },
+
+  // The words the student reads.
+  { name: 'the R and not-R explanations are swapped', owner: words,
+    before: "answer.omit === 'R'",
+    after: "answer.omit !== 'R'" },
+  { name: 'the range refusal is not named', owner: words,
+    before: 'if (result.rung.rejectedReason) {',
+    after: 'if (false) {' },
+  { name: 'a proof that both accept is called a refusal', owner: words,
+    before: 'if (!result.rungAccepts) {',
+    after: 'if (!result.won) {' },
+
+  // The post-game record.
+  { name: 'the record shows the rung’s challenge as the bound one', owner: record,
+    before: 'fully_bound_challenge: result.bound.c.toString(),',
+    after: 'fully_bound_challenge: result.rung.c.toString(),' },
+  { name: 'the record drops the verifier’s reason', owner: record,
+    before: 'rung_verifier_reason: result.rung.rejectedReason ?? null,',
+    after: 'rung_verifier_reason: null,' },
+  { name: 'the record shows another R', owner: record,
+    before: 'R: answer.RBytes,',
+    after: 'R: encodePoint(G),' },
+];

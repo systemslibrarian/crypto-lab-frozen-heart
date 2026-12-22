@@ -1,5 +1,5 @@
 import { test } from '@playwright/test'
-import { boot, driveAllStates, expectBaselineNotStale, NARROW, reportCollected } from './gate'
+import { boot, driveAllStates, driveChallenge, expectBaselineNotStale, NARROW, reportCollected } from './gate'
 
 /**
  * WCAG A/AA gate.
@@ -43,6 +43,9 @@ test.describe('WCAG A/AA gate', () => {
 
   test('dark theme, desktop width', async ({ page }) => {
     test.slow()
+    // The drive scans the whole page about 40 times, and the page now also holds the
+    // Challenge panel. Three times the default, 90 s, ran out on a busy machine.
+    test.setTimeout(240_000)
     await boot(page, 'dark')
     await driveAllStates(page, 'dark @1280')
   })
@@ -50,9 +53,25 @@ test.describe('WCAG A/AA gate', () => {
 
   test('dark theme, 380px reflow width', async ({ page }) => {
     test.slow()
+    // The drive scans the whole page about 40 times, and the page now also holds the
+    // Challenge panel. Three times the default, 90 s, ran out on a busy machine.
+    test.setTimeout(240_000)
     await page.setViewportSize(NARROW)
     await boot(page, 'dark')
     await driveAllStates(page, 'dark @380')
+  })
+
+  test('dark theme, desktop width, the Challenge finished and stopped', async ({ page }) => {
+    test.slow()
+    await boot(page, 'dark')
+    await driveChallenge(page, 'dark @1280')
+  })
+
+  test('dark theme, 380px reflow width, the Challenge finished and stopped', async ({ page }) => {
+    test.slow()
+    await page.setViewportSize(NARROW)
+    await boot(page, 'dark')
+    await driveChallenge(page, 'dark @380')
   })
 
 })

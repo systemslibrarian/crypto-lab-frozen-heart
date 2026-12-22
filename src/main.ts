@@ -17,6 +17,7 @@ import { forgeAgainstTarget, mintUnboundStatement } from './schnorr/forge'
 import { buildLadder, evaluateRung, type RungKey } from './schnorr/ladder'
 import { judge } from './schnorr/verdict'
 import { STRONG_FIELDS, type TranscriptFields, type Statement, type Proof } from './schnorr/types'
+import { mountFrozenHeartChallenge } from './student-challenge'
 
 const enc = new TextEncoder()
 
@@ -181,6 +182,13 @@ function hero(): HTMLElement {
   ])
 }
 
+/** The link to the student Challenge, which stands after every exhibit. */
+function challengeCallout(): HTMLElement {
+  return el('aside', { class: 'challenge-callout', 'aria-label': 'Student challenge' }, [
+    el('a', { href: '#challenge' }, ['🎯 Challenge — write your own attack in Python and measure it →']),
+  ])
+}
+
 /** Sticky in-page navigator so a long demo feels guided, not scroll-linear. */
 function jumpNav(): HTMLElement {
   const links: [string, string][] = [
@@ -189,6 +197,7 @@ function jumpNav(): HTMLElement {
     ['#sec-ladder', 'Omission ladder'],
     ['#sec-audit', 'Audit checklist'],
     ['#sec-frozen', 'Frozen Heart'],
+    ['#challenge', 'Challenge'],
   ]
   return el('nav', { class: 'jump', 'aria-label': 'Jump to section' }, [
     el(
@@ -1356,6 +1365,7 @@ function renderApp(): void {
   const app = $('#app')
   app.replaceChildren(
     hero(),
+    challengeCallout(),
     jumpNav(),
     intro(),
     transformPanel(),
@@ -1372,3 +1382,19 @@ renderApp()
 
 // sanity marker for the a11y harness / manual checks that JS mounted
 document.documentElement.setAttribute('data-app-ready', 'true')
+
+// The student Challenge stands after the exhibits, outside #app, so a redraw of the page never
+// touches it and a student's program survives.
+const challengePanel = document.getElementById('challenge')
+if (challengePanel) {
+  mountFrozenHeartChallenge(challengePanel)
+
+  // Earlier Challenge links in the Crypto Lab catalog used these two names.
+  const openOldLinks = (): void => {
+    if (location.hash !== '#student-adversary' && location.hash !== '#attack-challenge') return
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
+    challengePanel.scrollIntoView({ block: 'start' })
+  }
+  openOldLinks()
+  window.addEventListener('hashchange', openOldLinks)
+}

@@ -43,6 +43,9 @@ by the profile. The security argument models the challenge hash as a random orac
 - **Security model.** A forged proof is an **authentication forgery**: the verifier is made
   to believe you hold a key you do not. It does **not** recover the secret key, does **not**
   break the discrete-log problem, and decrypts nothing.
+- **The Challenge.** After the exhibits, you write the drop-R forgery yourself in Python. You
+  choose which field the verifier leaves out of its hash, return a proof for Alice's key, and
+  measure how often the lab's real verifier accepts it while the fully bound verifier refuses it.
 
 ## Exhibits
 
@@ -74,6 +77,37 @@ by the profile. The security argument models the challenge hash as a random orac
 5. **Frozen Heart (2022)** — the Trail of Bits disclosures that hit independent
    implementations of Girault's proof of knowledge, Bulletproofs, and PlonK with the *same*
    root cause, plus a one-panel note on the random-oracle model.
+6. **Challenge** — write the forgery yourself in Python, in the page or with the take-home
+   kit, and measure its success over fresh games. See [the Challenge section](#challenge-forge-alices-proof-without-her-secret-key).
+
+## Challenge: forge Alice's proof without her secret key
+
+The panel after the exhibits runs your Python inside the page (Pyodide, in a separate worker).
+The same game is in the take-home kit, `frozen-heart-python-kit.zip`, linked from the panel.
+
+- **What your program receives.** `def forge(oracle) -> dict:`. Every game makes a new key for
+  Alice with the lab's own `keygen()` and drops the secret at once, and a new message
+  `login as alice - session <8 hex digits>`. `oracle.info()` returns Alice's public key `pk`,
+  the message, `G`, the group order `L` and the four field names. `oracle.challenge(omit, R)`
+  returns the challenge that the verifier leaving `omit` out computes for a commitment `R`
+  (the lab's `challenge()`). `oracle.mul_g`, `oracle.mul`, `oracle.add` and `oracle.sub` are the
+  lab's group operations. All six methods are free, up to 64 calls per game. Numbers travel as
+  decimal text, points as 32 bytes.
+- **What it returns.** `{"omit": "G" | "pk" | "R" | "m", "R": 32 bytes, "s": decimal text}`.
+  A wrong type, a wrong argument or a 65th call stops the run as an error, never a win.
+- **How a game is won.** The lab's real `verify()` with the chosen field left out accepts the
+  proof for Alice's key and this game's message, and `verify()` with every field bound
+  (`STRONG_FIELDS`) refuses the same proof. Each condition is tested on its own.
+- **Predicted results.** The worked solution leaves R out, picks `s`, asks for `c` (which no
+  longer depends on R) and solves `R = [s]G - [c]pk`: it wins every game. The starter, an
+  honest-looking proof without the secret, wins none. The control is the solution one rung
+  higher (`OMIT = "pk"`): that verifier still hashes R, so it wins none. A program without the
+  idea wins with probability about 2^-252 per game.
+- **The kit.** `python/` holds the starter, the worked solution, an independent Python version of
+  the game (`oracle.py`) with a plain-Python ristretto255 for this classroom game only, and
+  `run_game.py`. The fixture `python/fixtures/frozen-heart.json` was computed with libsodium and
+  Python's `hashlib`, with the RFC 9496 vectors; the page's tests and the kit's tests both
+  reproduce it. The kit needs Python 3.10 or newer and nothing else.
 
 ## When to Use It
 
@@ -121,7 +155,8 @@ the shared lesson: a challenge must bind the public values required by its proof
 ```bash
 npm install
 npm run dev        # http://localhost:5173/crypto-lab-frozen-heart/
-npm test           # unit tests: KATs, round-trips, forgeries, the omission ladder
+npm test           # Python kit tests, then unit tests: KATs, round-trips, forgeries,
+                   # the omission ladder and the Challenge game
 npm run build      # type-check + production build to dist/
 npm run test:e2e   # browser gate: functional claims + axe-core WCAG 2.1 A/AA, dark theme at
                    # 1280px and 380px (light mode is not tested)
@@ -171,7 +206,14 @@ assumption this lab pokes at:
   measurements printed beside it; and the stepped transform's verdict is checked against
   the two hex sides the page itself rendered.
 - **Accessibility** — `@axe-core/playwright` scans the production build for zero WCAG 2.1
-  A/AA violations in the dark theme at desktop and 380px widths; the GitHub Pages deploy is blocked on any failure.
+  A/AA violations in the dark theme at desktop and 380px widths, and two more tests at the same
+  widths scan a finished and a stopped Challenge; the GitHub Pages deploy is blocked on any failure.
+- **Challenge** — 9 Vitest tests (`src/challenge/forge-alice.test.ts`) reproduce the libsodium
+  fixture with the lab's own functions and test each win condition, every explanation and every
+  input rule; 13 Python tests (`npm run test:python`) do the same for the kit and run its
+  solution, starter and control; `npm run test:challenge-mutations` applies 50 deliberate
+  mistakes to the game and requires the named test to catch each one; 14 browser tests
+  (`e2e/challenge.spec.ts`) run the starter, the solution and the control in the page.
 
 Run everything: `npm test && npm run build && npm run test:e2e`.
 
@@ -180,7 +222,7 @@ Run everything: `npm test && npm run build && npm run test:e2e`.
 The Pages workflow now distinguishes its local build gate, deployment, and actual
 public verification. After successful deployment it checks every published file
 against hashes captured from that build, with the checked-out commit and exact
-lockfile recorded separately. It then runs the original full 24-test suite on the
+lockfile recorded separately. It then runs the original full 40-test suite on the
 deployment URL, without a local server, changed assertions or longer time budgets.
 The current suite covers dark desktop and 380px layouts; it does not test light mode.
 Missing, failed, skipped, flaky or incomplete reports fail the public verification

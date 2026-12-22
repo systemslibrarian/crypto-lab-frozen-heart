@@ -111,7 +111,7 @@ function testsIn(report) {
 export function verifyReport(discovery, report, exitCode) {
   requireEvidence(exitCode === 0, 'Browser process did not succeed')
   const expected = testsIn(discovery), actual = testsIn(report)
-  requireEvidence(expected.length === 24, 'Unexpected original full-suite membership; review the gate')
+  requireEvidence(expected.length === 40, 'Unexpected original full-suite membership; review the gate')
   const keys = new Set(expected.map((test) => test.key))
   requireEvidence(actual.length === expected.length && actual.every((test) => keys.has(test.key)),
     'Incomplete or changed browser membership')

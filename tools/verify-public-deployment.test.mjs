@@ -14,11 +14,11 @@ const identity = { repository: 'systemslibrarian/crypto-lab-frozen-heart',
 const bytes = Buffer.from('<h1>Frozen Heart</h1>')
 const manifest = () => ({ version: 1, ...identity, files: [{ path: 'index.html',
   bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }] })
-const report = () => ({ suites: [{ title: 'claims.spec.ts', specs: Array.from({ length: 24 }, (_, i) => ({
+const report = () => ({ suites: [{ title: 'claims.spec.ts', specs: Array.from({ length: 40 }, (_, i) => ({
   file: 'claims.spec.ts', title: `control ${i}`, ok: true,
   tests: [{ projectName: '', expectedStatus: 'passed', status: 'expected',
     results: [{ status: 'passed', errors: [] }] }],
-})) }], errors: [], stats: { expected: 24, unexpected: 0, skipped: 0, flaky: 0 } })
+})) }], errors: [], stats: { expected: 40, unexpected: 0, skipped: 0, flaky: 0 } })
 const fixtureFetch = async (requested) => ({ status: 200, url: requested,
   arrayBuffer: async () => bytes })
 
@@ -83,11 +83,11 @@ test('a successful first download cannot hide an unreadable second file', async 
 })
 
 test('requires successful execution and the complete original browser membership', () => {
-  assert.equal(verifyReport(report(), report(), 0).passed, 24)
+  assert.equal(verifyReport(report(), report(), 0).passed, 40)
   for (const exit of [1, null, undefined, NaN]) assert.throws(() => verifyReport(report(), report(), exit))
   for (const bad of [null, {}, { ...report(), errors: [{ message: 'Uncaught error' }] },
     { ...report(), suites: [] }]) assert.throws(() => verifyReport(report(), bad, 0))
-  const partial = report(); partial.suites[0].specs.pop(); partial.stats.expected = 23
+  const partial = report(); partial.suites[0].specs.pop(); partial.stats.expected = 39
   assert.throws(() => verifyReport(report(), partial, 0), /membership/)
   assert.throws(() => verifyReport(partial, partial, 0), /original full-suite/)
   const changed = report(); changed.suites[0].specs[0].title = 'Different test'
