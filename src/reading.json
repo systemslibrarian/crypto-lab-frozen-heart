@@ -37,7 +37,7 @@
     "doi": "10.1109/sp46215.2023.10179408",
     "catalogId": "EP2023-0691",
     "checkedUtc": "2026-12-23",
-    "note": "Surveys open-source implementations of modern proof systems, finds 30 weak Fiat-Shamir implementations affecting 12 proof systems and gives knowledge-soundness attacks on four of them, among them Bulletproofs and Plonk, two of the systems in the Frozen Heart panel; it starts from earlier breaks of Schnorr's discrete-log proof, the proof this lab forges."
+    "note": "Surveys open-source implementations of modern proof systems, finds 30 weak Fiat-Shamir implementations affecting 12 proof systems and gives knowledge-soundness attacks on four of them, among them Bulletproofs and Plonk, two of the systems in the Frozen Heart panel; the earlier weak Fiat-Shamir breaks of Schnorr's discrete-log proof that it builds on match the omission ladder's drop-pk rung, not the Challenge's drop-R forgery."
   },
   {
     "label": "ristretto255 component",

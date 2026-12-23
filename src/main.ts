@@ -1278,7 +1278,7 @@ function scopeNote(): HTMLElement {
         el('li', {}, [
           'The Schnorr example illustrates how the challenge binds the proof to its statement and commitment.',
         ]),
-        el('li', {}, ['Not a zero-knowledge introduction — see the sibling ZK demo for that on-ramp.']),
+        el('li', {}, ['Not a zero-knowledge introduction — see ZK Proof Lab, under Related demos at the end of the page, for that on-ramp.']),
         el('li', {}, [
           'Not a formal random-oracle-model treatment — it is named in one panel, not proved.',
         ]),
@@ -1358,8 +1358,9 @@ function renderApp(): void {
   app.replaceChildren(
     hero(),
     challengeCallout(),
-    exhibitStrip(),
+    // The plain-language intro comes before the strip, as in Hidden Bit, so the strip leads straight into exhibit 01.
     intro(),
+    exhibitStrip(),
     transformPanel(),
     transcriptAndBreak(),
     ladderPanel(),
