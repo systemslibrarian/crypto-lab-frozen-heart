@@ -85,6 +85,9 @@ by the profile. The security argument models the challenge hash as a random orac
 The panel after the exhibits runs your Python inside the page (Pyodide, in a separate worker).
 The same game is in the take-home kit, `frozen-heart-python-kit.zip`, linked from the panel.
 
+Run only your own or trusted Python files. The native runner executes the selected file with your
+local account’s permissions, including access to files and the network available to that account.
+
 - **What your program receives.** `def forge(oracle) -> dict:`. Every game makes a new key for
   Alice with the lab's own `keygen()` and drops the secret at once, and a new message
   `login as alice - session <8 hex digits>`. `oracle.info()` returns Alice's public key `pk`,

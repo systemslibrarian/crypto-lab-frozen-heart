@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice'
 /**
  * The words and settings of the Challenge panel. The panel itself is a shared component; the game
  * and its rules are in challenge/forge-alice.ts.
@@ -106,6 +107,7 @@ export function mountFrozenHeartChallenge(panel: HTMLElement): StudentWorkspace 
     pythonKit: { href: 'frozen-heart-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'frozen-heart-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted)
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         if ((item.textContent ?? '').includes('return m, t')) item.innerHTML = QUICK_REFERENCE
       }

@@ -4,6 +4,9 @@ This kit plays the same game as the
 [Challenge on the page](https://systemslibrarian.github.io/crypto-lab-frozen-heart/#challenge),
 on your own computer. You need Python 3.10 or newer. There is nothing to install.
 
+Run only your own or trusted Python files. The native runner executes the selected file with your
+local account’s permissions, including access to files and the network available to that account.
+
 ## Start here
 
 1. Open `starters/forge_alice.py` and read it. It already reads the game's facts and asks one
