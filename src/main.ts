@@ -189,8 +189,8 @@ function challengeCallout(): HTMLElement {
   ])
 }
 
-/** Sticky in-page navigator so a long demo feels guided, not scroll-linear. */
-function jumpNav(): HTMLElement {
+/** The numbered exhibit strip: a link to every exhibit in page order, the Challenge last. */
+function exhibitStrip(): HTMLElement {
   const links: [string, string][] = [
     ['#sec-transform', 'The transform'],
     ['#sec-break', 'Break the verifier'],
@@ -199,11 +199,19 @@ function jumpNav(): HTMLElement {
     ['#sec-frozen', 'Frozen Heart'],
     ['#challenge', 'Challenge'],
   ]
-  return el('nav', { class: 'jump', 'aria-label': 'Jump to section' }, [
+  return el('nav', { class: 'exhibit-strip', 'aria-label': 'Exhibits' }, [
     el(
-      'ul',
-      {},
-      links.map(([href, label]) => el('li', {}, [el('a', { href }, [label])])),
+      'ol',
+      { role: 'list' },
+      links.map(([href, label], i) =>
+        el('li', {}, [
+          el('a', { class: 'exhibit-strip-item', href }, [
+            // The number is hidden from assistive technology, so each link is named by its title alone.
+            el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true' }, [String(i + 1).padStart(2, '0')]),
+            ` ${label}`,
+          ]),
+        ]),
+      ),
     ),
   ])
 }
@@ -1256,11 +1264,9 @@ function frozenHeartPanel(): HTMLElement {
 }
 
 /* ============================================================================
-   SCOPE + RELATED DEMOS
+   SCOPE — the related labs are in the generated Related demos block after the page
    ============================================================================ */
-function scopeAndLinks(): HTMLElement {
-  const sib = (name: string, label: string) =>
-    el('li', {}, [el('a', { href: `https://crypto-lab.systemslibrarian.dev/${name}/`, rel: 'noopener' }, [label])])
+function scopeNote(): HTMLElement {
   return el('section', {}, [
     el('div', { class: 'card' }, [
       el('span', { class: 'section-kicker' }, ['Honest scoping']),
@@ -1276,20 +1282,6 @@ function scopeAndLinks(): HTMLElement {
         el('li', {}, [
           'Not a formal random-oracle-model treatment — it is named in one panel, not proved.',
         ]),
-      ]),
-      el('h3', {}, ['Related demos']),
-      el('p', { class: 'lead' }, [
-        'Every one of these Fiat-Shamirs something, and so rests on the transcript-binding assumption this lab pokes at:',
-      ]),
-      el('ul', { class: 'links' }, [
-        sib('crypto-lab-zk-proof-lab', 'zk-proof-lab — ZK intro'),
-        sib('crypto-lab-ec-point-arithmetic', 'ec-point-arithmetic — the group underneath'),
-        sib('crypto-lab-bulletproofs', 'bulletproofs'),
-        sib('crypto-lab-snark-arena', 'snark-arena'),
-        sib('crypto-lab-stark-tower', 'stark-tower'),
-        sib('crypto-lab-zk-arena', 'zk-arena'),
-        sib('crypto-lab-mpcith-sign', 'mpcith-sign'),
-        sib('crypto-lab-frost-threshold', 'frost-threshold — nonce commitments'),
       ]),
     ]),
   ])
@@ -1366,14 +1358,14 @@ function renderApp(): void {
   app.replaceChildren(
     hero(),
     challengeCallout(),
-    jumpNav(),
+    exhibitStrip(),
     intro(),
     transformPanel(),
     transcriptAndBreak(),
     ladderPanel(),
     auditPanel(),
     frozenHeartPanel(),
-    scopeAndLinks(),
+    scopeNote(),
   )
 }
 

@@ -126,11 +126,6 @@ body {
   #app button {
     min-width: 44px;
   }
-  #app .jump a {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
   .field-toggle input {
     width: 1.35rem;
     height: 1.35rem;
@@ -138,16 +133,24 @@ body {
 }
 
 /* ---------------------------------- layout ---------------------------------- */
-#app {
+/* One content column for <main>, the Challenge panel, Further reading, Related demos and the verse. */
+.page-column {
   max-width: 68rem;
   margin: 0 auto;
-  padding: 0 clamp(0.9rem, 4vw, 2rem) 3rem;
+  padding: 0 clamp(0.9rem, 4vw, 2rem);
+}
+#app {
+  padding-bottom: 3rem;
 }
 #app p {
   color: var(--text);
 }
 #app section {
   margin: 2.2rem 0;
+}
+/* A strip link scrolls its exhibit to just under the sticky Crypto Lab bar. */
+#app section[id] {
+  scroll-margin-top: 4.5rem;
 }
 #app h2 {
   font-size: clamp(1.15rem, 2.4vw, 1.5rem);
@@ -173,11 +176,11 @@ body {
 }
 
 /* inline links */
-#app a {
+#app a:not(.exhibit-strip-item) {
   color: var(--accent-text);
   text-decoration: underline;
 }
-#app a:hover {
+#app a:not(.exhibit-strip-item):hover {
   text-decoration: none;
 }
 
@@ -592,16 +595,6 @@ code {
   padding: 0.05rem 0.35rem;
   font-size: 0.88em;
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.1rem;
-  padding: 0;
-  margin: 0.6rem 0 0;
-}
-.links li {
-  list-style: none;
-}
 details {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1010,36 +1003,62 @@ details[open] summary {
   color: var(--text-muted);
 }
 
-/* ------------------------------- jump nav ----------------------------------- */
-.jump {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background-color: var(--bg);
-  border-bottom: 1px solid var(--border);
-  margin: 0 0 0.5rem;
+/* ------------------------------ exhibit strip ------------------------------- */
+/* The strip every lab shares. --strip-line is the cell boundary: this lab's --border-strong, which
+   clears 3:1 against the page and a cell. Each cell draws its own top and left line; the list draws the
+   right and bottom edge. --surface is --panel here, and the accent for text is --accent-text. */
+.exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-.jump ul {
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  /* This stylesheet has no global border-box, and min-height is meant for the whole cell. */
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 1.1rem;
-  list-style: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
   margin: 0;
-  padding: 0.5rem 0;
-}
-.jump li {
-  list-style: none;
-}
-#app .jump a {
-  font-size: 0.85rem;
-  text-decoration: none;
-  color: var(--text-dim);
-  padding: 0.2rem 0;
-  border-bottom: 2px solid transparent;
-}
-#app .jump a:hover {
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--panel);
   color: var(--text);
-  border-bottom-color: var(--accent);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent-text); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent-text); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ------------------------------- presets ------------------------------------ */
@@ -1270,37 +1289,42 @@ details[open] summary {
   margin: 0.35rem 0;
 }
 
-/* ------------------------------- scripture ---------------------------------- */
-.scripture-footer {
-  max-width: 68rem;
-  margin: 2rem auto 0;
-  padding: 1.4rem clamp(0.9rem, 4vw, 2rem) 2rem;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  font-style: italic;
-  text-align: center;
-}
-.scripture-footer p {
-  margin: 0;
-}
-
-#further-reading, #further-reading * { box-sizing: border-box; }
+/* ------------- the end of the page: Further reading, Related demos, verse ------------- */
+/* Shared by every lab. All three sit in .page-column after <main>. --surface is --panel here, and the
+   accent for text is --accent-text: --accent is a fill colour that is too dark for text on this page. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--panel);
-  color: var(--text);
-  overflow-wrap: anywhere;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
-#further-reading a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.12em; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+#further-reading a { color: var(--accent-text); text-underline-offset: 0.12em; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent-text); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}
 
 /* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
 /* The callout link and the two badges are drawn with --accent. This lab's --accent is a fill
@@ -1343,9 +1367,8 @@ details[open] summary {
   --student-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --student-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   box-sizing: border-box;
-  /* The same content width as the exhibits in #app. */
-  width: min(68rem, calc(100% - 2 * clamp(0.9rem, 4vw, 2rem)));
-  margin: 0 auto 2.2rem;
+  /* The same content width as the exhibits: both fill .page-column. */
+  margin: 0 0 2.2rem;
   padding: clamp(0.9rem, 3vw, 1.4rem);
   border: 1px solid var(--border);
   border-radius: 12px;

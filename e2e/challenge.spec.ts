@@ -50,14 +50,17 @@ test('the control differs from the solution only in the chosen rung', () => {
   expect(exercise!.control).toContain('OMIT = "pk"');
 });
 
-test('the quick reference and the jump menu fit this exercise', async ({ page }) => {
+test('the quick reference and the exhibit strip fit this exercise', async ({ page }) => {
   await page.goto('./#challenge');
   await page.locator('#student-python-reference summary').click();
   const reference = page.locator('#student-python-reference ul');
   await expect(reference).toContainText('forge(oracle) returns a dict');
   await expect(reference).not.toContainText('return m, t');
-  const last = page.locator('nav.jump li').last().locator('a');
-  await expect(last).toHaveText('Challenge');
+  // The strip's last cell is the Challenge. Its number is hidden from assistive technology, so the
+  // link is named by its title alone.
+  const last = page.locator('nav.exhibit-strip li').last().locator('a');
+  await expect(last).toHaveAccessibleName('Challenge');
+  await expect(last.locator('.exhibit-strip-num')).toHaveText('06');
   await expect(last).toHaveAttribute('href', '#challenge');
 });
 
