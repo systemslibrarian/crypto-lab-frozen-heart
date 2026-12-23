@@ -1238,7 +1238,7 @@ function frozenHeartPanel(): HTMLElement {
         el('ul', {}, [
           el('li', {}, [
             'Trail of Bits (2022), “Coordinated Disclosure of Vulnerabilities Affecting Girault, Bulletproofs, and PlonK” — the Frozen Heart series (',
-            el('a', { href: 'https://blog.trailofbits.com/', rel: 'noopener' }, ['blog.trailofbits.com']),
+            el('a', { href: 'https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/', rel: 'noopener' }, ['April 13, 2022 coordinated disclosure']),
             ').',
           ]),
           el('li', {}, [

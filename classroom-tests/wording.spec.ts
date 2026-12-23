@@ -278,3 +278,17 @@ test('a pending clipboard write keeps its place when the classroom message chang
   await finishWrite()
   await expect(status).toHaveText('Copied the current settings and message.')
 })
+
+test('the historical reference links to the dated coordinated disclosure', async ({ page }) => {
+  await mountClassroom(page)
+  const panel = page.locator('#sec-frozen')
+  await panel.locator('summary').filter({ hasText: /^References$/ }).press('Enter')
+  const link = panel.getByRole('link', { name: 'April 13, 2022 coordinated disclosure' })
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', 'https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/')
+  await link.focus()
+  await expect(link).toBeFocused()
+  const { violations } = await new AxeBuilder({ page }).include('#sec-frozen')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})
