@@ -163,23 +163,6 @@ npm run test:e2e   # browser gate: functional claims + axe-core WCAG 2.1 A/AA, d
 npm run test:a11y  # just the accessibility half of that gate
 ```
 
-## Related Demos
-
-Every one of these Fiat-Shamirs something, and so rests on the transcript-binding
-assumption this lab pokes at:
-
-- [zk-proof-lab](https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/) — a
-  zero-knowledge on-ramp
-- [ec-point-arithmetic](https://systemslibrarian.github.io/crypto-lab-ec-point-arithmetic/)
-  — the group underneath
-- [bulletproofs](https://systemslibrarian.github.io/crypto-lab-bulletproofs/)
-- [snark-arena](https://systemslibrarian.github.io/crypto-lab-snark-arena/)
-- [stark-tower](https://systemslibrarian.github.io/crypto-lab-stark-tower/)
-- [zk-arena](https://systemslibrarian.github.io/crypto-lab-zk-arena/)
-- [mpcith-sign](https://systemslibrarian.github.io/crypto-lab-mpcith-sign/)
-- [frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) —
-  nonce commitments
-
 ## Build & Verify
 
 - The Vitest suite includes **18 known-answer tests**:
@@ -251,10 +234,29 @@ every interaction with no perceptible delay.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original Fiat-Shamir transform paper.** A. Fiat, A. Shamir. How to Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology – CRYPTO '86, Springer, 1987, pp. 186-194. [doi:10.1007/3-540-47721-7_12](https://doi.org/10.1007/3-540-47721-7_12). The paper behind the Fiat-Shamir transform, which removes the verifier's interaction from an identification scheme and so turns it into a signature scheme; the stepped transform compares the interactive exchange with this non-interactive version.
+- **Original Schnorr identification and signature paper.** C. P. Schnorr. Efficient Signature Generation by Smart Cards. Journal of Cryptology 4(3), 1991, pp. 161-174. [doi:10.1007/bf00196725](https://doi.org/10.1007/bf00196725). Schnorr's identification and signature scheme based on the discrete logarithm problem, designed for smart cards; the commit, challenge and response that the stepped transform walks through come from its identification protocol.
 - **Schnorr proof construction.** F. Hao (editor). Schnorr Non-interactive Zero-Knowledge Proof. RFC 8235, 2017. [doi:10.17487/RFC8235](https://doi.org/10.17487/RFC8235). The published Schnorr non-interactive proof specification; an Informational RFC.
+- **Weak and strong Fiat-Shamir.** D. Bernhard, O. Pereira, B. Warinschi. How Not to Prove Yourself: Pitfalls of the Fiat-Shamir Heuristic and Applications to Helios. Advances in Cryptology – ASIACRYPT 2012, Springer, 2012, pp. 626-643. [doi:10.1007/978-3-642-34961-4_38](https://doi.org/10.1007/978-3-642-34961-4_38). Names the weak Fiat-Shamir transformation, which hashes only the commitment and leaves the statement out, shows that its proofs can fail to be sound when the statement is chosen adaptively, and traces the consequences for the Helios voting system; the omission ladder's drop-pk rung shows the same unbound statement.
+- **Weak Fiat-Shamir attacks on deployed proof systems.** Q. Dao, J. Miller, O. Wright, P. Grubbs. Weak Fiat-Shamir Attacks on Modern Proof Systems. 2023 IEEE Symposium on Security and Privacy (SP), IEEE, 2023, pp. 199-216. [doi:10.1109/sp46215.2023.10179408](https://doi.org/10.1109/sp46215.2023.10179408). Surveys open-source implementations of modern proof systems, finds 30 weak Fiat-Shamir implementations affecting 12 proof systems and gives knowledge-soundness attacks on four of them, among them Bulletproofs and Plonk, two of the systems in the Frozen Heart panel; it starts from earlier breaks of Schnorr's discrete-log proof, the proof this lab forges.
 - **ristretto255 component.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496). The prime-order group encoding specification for the curve-group component.
 - **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Bulletproofs](https://systemslibrarian.github.io/crypto-lab-bulletproofs/)
+- [SNARK Arena](https://systemslibrarian.github.io/crypto-lab-snark-arena/)
+- [ZK Proof Lab](https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/)
+- [Point Arithmetic](https://systemslibrarian.github.io/crypto-lab-ec-point-arithmetic/)
+- [STARK Tower](https://systemslibrarian.github.io/crypto-lab-stark-tower/)
+- [ZK Arena](https://systemslibrarian.github.io/crypto-lab-zk-arena/)
+
+<!-- END GENERATED RELATED DEMOS -->

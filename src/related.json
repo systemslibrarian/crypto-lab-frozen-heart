@@ -1,0 +1,8 @@
+[
+  { "id": "bulletproofs", "title": "Bulletproofs" },
+  { "id": "snark-arena", "title": "SNARK Arena" },
+  { "id": "zk-proof-lab", "title": "ZK Proof Lab" },
+  { "id": "ec-point-arithmetic", "title": "Point Arithmetic" },
+  { "id": "stark-tower", "title": "STARK Tower" },
+  { "id": "zk-arena", "title": "ZK Arena" }
+]

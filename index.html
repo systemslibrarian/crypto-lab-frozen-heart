@@ -148,15 +148,34 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components and comparisons named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original Fiat-Shamir transform paper.</strong> A. Fiat, A. Shamir. How to Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology – CRYPTO &#39;86, Springer, 1987, pp. 186-194. <a href="https://doi.org/10.1007/3-540-47721-7_12" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-47721-7_12</a>. The paper behind the Fiat-Shamir transform, which removes the verifier&#39;s interaction from an identification scheme and so turns it into a signature scheme; the stepped transform compares the interactive exchange with this non-interactive version.</li>
+      <li><strong>Original Schnorr identification and signature paper.</strong> C. P. Schnorr. Efficient Signature Generation by Smart Cards. Journal of Cryptology 4(3), 1991, pp. 161-174. <a href="https://doi.org/10.1007/bf00196725" target="_blank" rel="noopener noreferrer">doi:10.1007/bf00196725</a>. Schnorr&#39;s identification and signature scheme based on the discrete logarithm problem, designed for smart cards; the commit, challenge and response that the stepped transform walks through come from its identification protocol.</li>
       <li><strong>Schnorr proof construction.</strong> F. Hao (editor). Schnorr Non-interactive Zero-Knowledge Proof. RFC 8235, 2017. <a href="https://doi.org/10.17487/RFC8235" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8235</a>. The published Schnorr non-interactive proof specification; an Informational RFC.</li>
+      <li><strong>Weak and strong Fiat-Shamir.</strong> D. Bernhard, O. Pereira, B. Warinschi. How Not to Prove Yourself: Pitfalls of the Fiat-Shamir Heuristic and Applications to Helios. Advances in Cryptology – ASIACRYPT 2012, Springer, 2012, pp. 626-643. <a href="https://doi.org/10.1007/978-3-642-34961-4_38" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-34961-4_38</a>. Names the weak Fiat-Shamir transformation, which hashes only the commitment and leaves the statement out, shows that its proofs can fail to be sound when the statement is chosen adaptively, and traces the consequences for the Helios voting system; the omission ladder&#39;s drop-pk rung shows the same unbound statement.</li>
+      <li><strong>Weak Fiat-Shamir attacks on deployed proof systems.</strong> Q. Dao, J. Miller, O. Wright, P. Grubbs. Weak Fiat-Shamir Attacks on Modern Proof Systems. 2023 IEEE Symposium on Security and Privacy (SP), IEEE, 2023, pp. 199-216. <a href="https://doi.org/10.1109/sp46215.2023.10179408" target="_blank" rel="noopener noreferrer">doi:10.1109/sp46215.2023.10179408</a>. Surveys open-source implementations of modern proof systems, finds 30 weak Fiat-Shamir implementations affecting 12 proof systems and gives knowledge-soundness attacks on four of them, among them Bulletproofs and Plonk, two of the systems in the Frozen Heart panel; it starts from earlier breaks of Schnorr&#39;s discrete-log proof, the proof this lab forges.</li>
       <li><strong>ristretto255 component.</strong> H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023. <a href="https://doi.org/10.17487/RFC9496" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9496</a>. The prime-order group encoding specification for the curve-group component.</li>
       <li><strong>SHA-2 component.</strong> National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. The defining SHA-256 and SHA-512 function specification for the hash component.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bulletproofs/">Bulletproofs</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-snark-arena/">SNARK Arena</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-zk-proof-lab/">ZK Proof Lab</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ec-point-arithmetic/">Point Arithmetic</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-stark-tower/">STARK Tower</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-zk-arena/">ZK Arena</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>

@@ -1,11 +1,43 @@
 [
   {
+    "label": "Original Fiat-Shamir transform paper",
+    "citation": "A. Fiat, A. Shamir. How to Prove Yourself: Practical Solutions to Identification and Signature Problems. Advances in Cryptology – CRYPTO '86, Springer, 1987, pp. 186-194.",
+    "doi": "10.1007/3-540-47721-7_12",
+    "catalogId": "CL14559",
+    "checkedUtc": "2026-12-23",
+    "note": "The paper behind the Fiat-Shamir transform, which removes the verifier's interaction from an identification scheme and so turns it into a signature scheme; the stepped transform compares the interactive exchange with this non-interactive version."
+  },
+  {
+    "label": "Original Schnorr identification and signature paper",
+    "citation": "C. P. Schnorr. Efficient Signature Generation by Smart Cards. Journal of Cryptology 4(3), 1991, pp. 161-174.",
+    "doi": "10.1007/bf00196725",
+    "catalogId": "CL17487",
+    "checkedUtc": "2026-12-23",
+    "note": "Schnorr's identification and signature scheme based on the discrete logarithm problem, designed for smart cards; the commit, challenge and response that the stepped transform walks through come from its identification protocol."
+  },
+  {
     "doi": "10.17487/RFC8235",
     "citation": "F. Hao (editor). Schnorr Non-interactive Zero-Knowledge Proof. RFC 8235, 2017.",
     "catalogId": null,
     "checkedUtc": "2026-12-21",
     "label": "Schnorr proof construction",
     "note": "The published Schnorr non-interactive proof specification; an Informational RFC."
+  },
+  {
+    "label": "Weak and strong Fiat-Shamir",
+    "citation": "D. Bernhard, O. Pereira, B. Warinschi. How Not to Prove Yourself: Pitfalls of the Fiat-Shamir Heuristic and Applications to Helios. Advances in Cryptology – ASIACRYPT 2012, Springer, 2012, pp. 626-643.",
+    "doi": "10.1007/978-3-642-34961-4_38",
+    "catalogId": "EP2016-0771",
+    "checkedUtc": "2026-12-23",
+    "note": "Names the weak Fiat-Shamir transformation, which hashes only the commitment and leaves the statement out, shows that its proofs can fail to be sound when the statement is chosen adaptively, and traces the consequences for the Helios voting system; the omission ladder's drop-pk rung shows the same unbound statement."
+  },
+  {
+    "label": "Weak Fiat-Shamir attacks on deployed proof systems",
+    "citation": "Q. Dao, J. Miller, O. Wright, P. Grubbs. Weak Fiat-Shamir Attacks on Modern Proof Systems. 2023 IEEE Symposium on Security and Privacy (SP), IEEE, 2023, pp. 199-216.",
+    "doi": "10.1109/sp46215.2023.10179408",
+    "catalogId": "EP2023-0691",
+    "checkedUtc": "2026-12-23",
+    "note": "Surveys open-source implementations of modern proof systems, finds 30 weak Fiat-Shamir implementations affecting 12 proof systems and gives knowledge-soundness attacks on four of them, among them Bulletproofs and Plonk, two of the systems in the Frozen Heart panel; it starts from earlier breaks of Schnorr's discrete-log proof, the proof this lab forges."
   },
   {
     "label": "ristretto255 component",
