@@ -196,7 +196,7 @@ npm run test:a11y  # just the accessibility half of that gate
   widths scan a finished and a stopped Challenge; the GitHub Pages deploy is blocked on any failure.
 - **Challenge** — 9 Vitest tests (`src/challenge/forge-alice.test.ts`) reproduce the libsodium
   fixture with the lab's own functions and test each win condition, every explanation and every
-  input rule; 13 Python tests (`npm run test:python`) do the same for the kit and run its
+  input rule; 20 Python tests (`npm run test:python`) do the same for the kit and run its
   solution, starter and control; `npm run test:challenge-mutations` applies 50 deliberate
   mistakes to the game and requires the named test to catch each one; 14 browser tests
   (`e2e/challenge.spec.ts`) run the starter, the solution and the control in the page.

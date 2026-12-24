@@ -78,12 +78,17 @@ dict above.
 `run_game.py` prints what happened in each game, then your success rate with a 95% interval.
 Add `--trials 20` to play more games.
 
+As on the page, your program runs in its own Python process and gets only the methods of the oracle.
+The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
+broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+
 ## What is in the kit
 
 - `starters/forge_alice.py`: the program for you to finish.
 - `solutions/forge_alice.py`: one worked answer. Try it yourself first.
 - `oracle.py`: Alice's key, the five verifiers and the rules of the game.
 - `run_game.py`: plays the games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own process.
 - `labkit/`: the ristretto255 group in plain Python, and small helper functions. You do not need to
   read them.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with
