@@ -208,7 +208,7 @@ Run everything: `npm test && npm run build && npm run test:e2e`.
 The Pages workflow now distinguishes its local build gate, deployment, and actual
 public verification. After successful deployment it checks every published file
 against hashes captured from that build, with the checked-out commit and exact
-lockfile recorded separately. It then runs the original full 40-test suite on the
+lockfile recorded separately. It then runs the original full 41-test suite on the
 deployment URL, without a local server, changed assertions or longer time budgets.
 The current suite covers dark desktop and 380px layouts; it does not test light mode.
 Missing, failed, skipped, flaky or incomplete reports fail the public verification
