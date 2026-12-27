@@ -96,7 +96,7 @@ export function mountFrozenHeartChallenge(panel: HTMLElement): StudentWorkspace 
         'Write down which of the four missing fields you think allows a forgery for Alice’s key, and how often it will work.',
         'Run the starter without changing it. Then, for each of the four fields, call oracle.challenge with two different points R and note which challenge stays the same.',
         'Write the forgery and measure its success. Compare the result with your prediction.',
-        'Change only the chosen field to "pk" and run again. Explain why this verifier refuses the proof, although it does not hash Alice’s key.',
+        'Change only the chosen field to "pk" and run again. Then do the same with "m". Both verifiers refuse the proof. Explain why, although one does not hash Alice’s key and the other does not hash the message. Then find both fields in the omission ladder above and write down what each missing field allows instead.',
         'Say in one sentence which order of steps the fully bound hash forces on every prover.',
       ],
       handIn:
